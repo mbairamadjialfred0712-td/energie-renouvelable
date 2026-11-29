@@ -3018,6 +3018,16 @@ export type Database = {
         }
         Returns: string
       }
+      prepare_site_reference_weather: {
+        Args: {
+          _dossier: string
+          _elevation: number
+          _owner: string
+          _provenance: Json
+          _samples: Json
+        }
+        Returns: string
+      }
       set_tester_engineer: {
         Args: { _enabled: boolean; _target_id: string }
         Returns: undefined

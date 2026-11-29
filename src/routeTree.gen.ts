@@ -39,6 +39,7 @@ import { Route as AuthenticatedGeographyCountriesRouteImport } from './routes/_a
 import { Route as AuthenticatedGeographyDemographyWatchRouteImport } from './routes/_authenticated/geography.demography-watch'
 import { Route as AuthenticatedGeographyDepartmentsRouteImport } from './routes/_authenticated/geography.departments'
 import { Route as AuthenticatedGeographyImportRouteImport } from './routes/_authenticated/geography.import'
+import { Route as AuthenticatedGeographyReferenceRouteImport } from './routes/_authenticated/geography.reference'
 import { Route as AuthenticatedGeographyRegionsRouteImport } from './routes/_authenticated/geography.regions'
 import { Route as AuthenticatedGeographySitesRouteImport } from './routes/_authenticated/geography.sites'
 import { Route as AuthenticatedImportsIndexRouteImport } from './routes/_authenticated/imports.index'
@@ -59,6 +60,8 @@ import { Route as AuthenticatedTechnologiesStorageRouteImport } from './routes/_
 import { Route as AuthenticatedDemandIdEditRouteImport } from './routes/_authenticated/demand_.$id.edit'
 import { Route as AuthenticatedGeographyLocalitiesIndexRouteImport } from './routes/_authenticated/geography.localities.index'
 import { Route as AuthenticatedGeographyLocalitiesIdRouteImport } from './routes/_authenticated/geography.localities.$id'
+import { Route as AuthenticatedGeographyReferenceIndexRouteImport } from './routes/_authenticated/geography.reference.index'
+import { Route as AuthenticatedGeographyReferenceIdRouteImport } from './routes/_authenticated/geography.reference.$id'
 import { Route as AuthenticatedGeographyWeatherIndexRouteImport } from './routes/_authenticated/geography.weather.index'
 import { Route as AuthenticatedGeographyWeatherIdRouteImport } from './routes/_authenticated/geography.weather.$id'
 import { Route as AuthenticatedGeographyWeatherNewRouteImport } from './routes/_authenticated/geography.weather.new'
@@ -236,6 +239,12 @@ const AuthenticatedGeographyImportRoute =
     path: '/import',
     getParentRoute: () => AuthenticatedGeographyRoute,
   } as any)
+const AuthenticatedGeographyReferenceRoute =
+  AuthenticatedGeographyReferenceRouteImport.update({
+    id: '/reference',
+    path: '/reference',
+    getParentRoute: () => AuthenticatedGeographyRoute,
+  } as any)
 const AuthenticatedGeographyRegionsRoute =
   AuthenticatedGeographyRegionsRouteImport.update({
     id: '/regions',
@@ -353,6 +362,18 @@ const AuthenticatedGeographyLocalitiesIdRoute =
     id: '/localities/$id',
     path: '/localities/$id',
     getParentRoute: () => AuthenticatedGeographyRoute,
+  } as any)
+const AuthenticatedGeographyReferenceIndexRoute =
+  AuthenticatedGeographyReferenceIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedGeographyReferenceRoute,
+  } as any)
+const AuthenticatedGeographyReferenceIdRoute =
+  AuthenticatedGeographyReferenceIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedGeographyReferenceRoute,
   } as any)
 const AuthenticatedGeographyWeatherIndexRoute =
   AuthenticatedGeographyWeatherIndexRouteImport.update({
@@ -497,6 +518,7 @@ export interface FileRoutesByFullPath {
   '/geography/demography-watch': typeof AuthenticatedGeographyDemographyWatchRoute
   '/geography/departments': typeof AuthenticatedGeographyDepartmentsRoute
   '/geography/import': typeof AuthenticatedGeographyImportRoute
+  '/geography/reference': typeof AuthenticatedGeographyReferenceRouteWithChildren
   '/geography/regions': typeof AuthenticatedGeographyRegionsRoute
   '/geography/sites': typeof AuthenticatedGeographySitesRoute
   '/imports/$id': typeof AuthenticatedImportsIdRoute
@@ -518,6 +540,7 @@ export interface FileRoutesByFullPath {
   '/technologies/': typeof AuthenticatedTechnologiesIndexRoute
   '/demand/$id/edit': typeof AuthenticatedDemandIdEditRoute
   '/geography/localities/$id': typeof AuthenticatedGeographyLocalitiesIdRoute
+  '/geography/reference/$id': typeof AuthenticatedGeographyReferenceIdRoute
   '/geography/weather/$id': typeof AuthenticatedGeographyWeatherIdRoute
   '/geography/weather/new': typeof AuthenticatedGeographyWeatherNewRoute
   '/projects/$id/storage': typeof AuthenticatedProjectsIdStorageRoute
@@ -533,6 +556,7 @@ export interface FileRoutesByFullPath {
   '/technologies/storage/new': typeof AuthenticatedTechnologiesStorageNewRoute
   '/api/public/jobs/population-import': typeof ApiPublicJobsPopulationImportRoute
   '/geography/localities/': typeof AuthenticatedGeographyLocalitiesIndexRoute
+  '/geography/reference/': typeof AuthenticatedGeographyReferenceIndexRoute
   '/geography/weather/': typeof AuthenticatedGeographyWeatherIndexRoute
   '/resources/biomass/': typeof AuthenticatedResourcesBiomassIndexRoute
   '/resources/solar/': typeof AuthenticatedResourcesSolarIndexRoute
@@ -577,6 +601,7 @@ export interface FileRoutesByTo {
   '/technologies': typeof AuthenticatedTechnologiesIndexRoute
   '/demand/$id/edit': typeof AuthenticatedDemandIdEditRoute
   '/geography/localities/$id': typeof AuthenticatedGeographyLocalitiesIdRoute
+  '/geography/reference/$id': typeof AuthenticatedGeographyReferenceIdRoute
   '/geography/weather/$id': typeof AuthenticatedGeographyWeatherIdRoute
   '/geography/weather/new': typeof AuthenticatedGeographyWeatherNewRoute
   '/projects/$id/storage': typeof AuthenticatedProjectsIdStorageRoute
@@ -592,6 +617,7 @@ export interface FileRoutesByTo {
   '/technologies/storage/new': typeof AuthenticatedTechnologiesStorageNewRoute
   '/api/public/jobs/population-import': typeof ApiPublicJobsPopulationImportRoute
   '/geography/localities': typeof AuthenticatedGeographyLocalitiesIndexRoute
+  '/geography/reference': typeof AuthenticatedGeographyReferenceIndexRoute
   '/geography/weather': typeof AuthenticatedGeographyWeatherIndexRoute
   '/resources/biomass': typeof AuthenticatedResourcesBiomassIndexRoute
   '/resources/solar': typeof AuthenticatedResourcesSolarIndexRoute
@@ -628,6 +654,7 @@ export interface FileRoutesById {
   '/_authenticated/geography/demography-watch': typeof AuthenticatedGeographyDemographyWatchRoute
   '/_authenticated/geography/departments': typeof AuthenticatedGeographyDepartmentsRoute
   '/_authenticated/geography/import': typeof AuthenticatedGeographyImportRoute
+  '/_authenticated/geography/reference': typeof AuthenticatedGeographyReferenceRouteWithChildren
   '/_authenticated/geography/regions': typeof AuthenticatedGeographyRegionsRoute
   '/_authenticated/geography/sites': typeof AuthenticatedGeographySitesRoute
   '/_authenticated/imports/$id': typeof AuthenticatedImportsIdRoute
@@ -649,6 +676,7 @@ export interface FileRoutesById {
   '/_authenticated/technologies/': typeof AuthenticatedTechnologiesIndexRoute
   '/_authenticated/demand_/$id/edit': typeof AuthenticatedDemandIdEditRoute
   '/_authenticated/geography/localities/$id': typeof AuthenticatedGeographyLocalitiesIdRoute
+  '/_authenticated/geography/reference/$id': typeof AuthenticatedGeographyReferenceIdRoute
   '/_authenticated/geography/weather/$id': typeof AuthenticatedGeographyWeatherIdRoute
   '/_authenticated/geography/weather/new': typeof AuthenticatedGeographyWeatherNewRoute
   '/_authenticated/projects_/$id/storage': typeof AuthenticatedProjectsIdStorageRoute
@@ -664,6 +692,7 @@ export interface FileRoutesById {
   '/_authenticated/technologies/storage/new': typeof AuthenticatedTechnologiesStorageNewRoute
   '/api/public/jobs/population-import': typeof ApiPublicJobsPopulationImportRoute
   '/_authenticated/geography/localities/': typeof AuthenticatedGeographyLocalitiesIndexRoute
+  '/_authenticated/geography/reference/': typeof AuthenticatedGeographyReferenceIndexRoute
   '/_authenticated/geography/weather/': typeof AuthenticatedGeographyWeatherIndexRoute
   '/_authenticated/resources/biomass/': typeof AuthenticatedResourcesBiomassIndexRoute
   '/_authenticated/resources/solar/': typeof AuthenticatedResourcesSolarIndexRoute
@@ -700,6 +729,7 @@ export interface FileRouteTypes {
     | '/geography/demography-watch'
     | '/geography/departments'
     | '/geography/import'
+    | '/geography/reference'
     | '/geography/regions'
     | '/geography/sites'
     | '/imports/$id'
@@ -721,6 +751,7 @@ export interface FileRouteTypes {
     | '/technologies/'
     | '/demand/$id/edit'
     | '/geography/localities/$id'
+    | '/geography/reference/$id'
     | '/geography/weather/$id'
     | '/geography/weather/new'
     | '/projects/$id/storage'
@@ -736,6 +767,7 @@ export interface FileRouteTypes {
     | '/technologies/storage/new'
     | '/api/public/jobs/population-import'
     | '/geography/localities/'
+    | '/geography/reference/'
     | '/geography/weather/'
     | '/resources/biomass/'
     | '/resources/solar/'
@@ -780,6 +812,7 @@ export interface FileRouteTypes {
     | '/technologies'
     | '/demand/$id/edit'
     | '/geography/localities/$id'
+    | '/geography/reference/$id'
     | '/geography/weather/$id'
     | '/geography/weather/new'
     | '/projects/$id/storage'
@@ -795,6 +828,7 @@ export interface FileRouteTypes {
     | '/technologies/storage/new'
     | '/api/public/jobs/population-import'
     | '/geography/localities'
+    | '/geography/reference'
     | '/geography/weather'
     | '/resources/biomass'
     | '/resources/solar'
@@ -830,6 +864,7 @@ export interface FileRouteTypes {
     | '/_authenticated/geography/demography-watch'
     | '/_authenticated/geography/departments'
     | '/_authenticated/geography/import'
+    | '/_authenticated/geography/reference'
     | '/_authenticated/geography/regions'
     | '/_authenticated/geography/sites'
     | '/_authenticated/imports/$id'
@@ -851,6 +886,7 @@ export interface FileRouteTypes {
     | '/_authenticated/technologies/'
     | '/_authenticated/demand_/$id/edit'
     | '/_authenticated/geography/localities/$id'
+    | '/_authenticated/geography/reference/$id'
     | '/_authenticated/geography/weather/$id'
     | '/_authenticated/geography/weather/new'
     | '/_authenticated/projects_/$id/storage'
@@ -866,6 +902,7 @@ export interface FileRouteTypes {
     | '/_authenticated/technologies/storage/new'
     | '/api/public/jobs/population-import'
     | '/_authenticated/geography/localities/'
+    | '/_authenticated/geography/reference/'
     | '/_authenticated/geography/weather/'
     | '/_authenticated/resources/biomass/'
     | '/_authenticated/resources/solar/'
@@ -1098,6 +1135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGeographyImportRouteImport
       parentRoute: typeof AuthenticatedGeographyRoute
     }
+    '/_authenticated/geography/reference': {
+      id: '/_authenticated/geography/reference'
+      path: '/reference'
+      fullPath: '/geography/reference'
+      preLoaderRoute: typeof AuthenticatedGeographyReferenceRouteImport
+      parentRoute: typeof AuthenticatedGeographyRoute
+    }
     '/_authenticated/geography/regions': {
       id: '/_authenticated/geography/regions'
       path: '/regions'
@@ -1237,6 +1281,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/geography/localities/$id'
       preLoaderRoute: typeof AuthenticatedGeographyLocalitiesIdRouteImport
       parentRoute: typeof AuthenticatedGeographyRoute
+    }
+    '/_authenticated/geography/reference/': {
+      id: '/_authenticated/geography/reference/'
+      path: '/'
+      fullPath: '/geography/reference/'
+      preLoaderRoute: typeof AuthenticatedGeographyReferenceIndexRouteImport
+      parentRoute: typeof AuthenticatedGeographyReferenceRoute
+    }
+    '/_authenticated/geography/reference/$id': {
+      id: '/_authenticated/geography/reference/$id'
+      path: '/$id'
+      fullPath: '/geography/reference/$id'
+      preLoaderRoute: typeof AuthenticatedGeographyReferenceIdRouteImport
+      parentRoute: typeof AuthenticatedGeographyReferenceRoute
     }
     '/_authenticated/geography/weather/': {
       id: '/_authenticated/geography/weather/'
@@ -1389,11 +1447,30 @@ const AuthenticatedDemandRouteChildren: AuthenticatedDemandRouteChildren = {
 const AuthenticatedDemandRouteWithChildren =
   AuthenticatedDemandRoute._addFileChildren(AuthenticatedDemandRouteChildren)
 
+interface AuthenticatedGeographyReferenceRouteChildren {
+  AuthenticatedGeographyReferenceIdRoute: typeof AuthenticatedGeographyReferenceIdRoute
+  AuthenticatedGeographyReferenceIndexRoute: typeof AuthenticatedGeographyReferenceIndexRoute
+}
+
+const AuthenticatedGeographyReferenceRouteChildren: AuthenticatedGeographyReferenceRouteChildren =
+  {
+    AuthenticatedGeographyReferenceIdRoute:
+      AuthenticatedGeographyReferenceIdRoute,
+    AuthenticatedGeographyReferenceIndexRoute:
+      AuthenticatedGeographyReferenceIndexRoute,
+  }
+
+const AuthenticatedGeographyReferenceRouteWithChildren =
+  AuthenticatedGeographyReferenceRoute._addFileChildren(
+    AuthenticatedGeographyReferenceRouteChildren,
+  )
+
 interface AuthenticatedGeographyRouteChildren {
   AuthenticatedGeographyCountriesRoute: typeof AuthenticatedGeographyCountriesRoute
   AuthenticatedGeographyDemographyWatchRoute: typeof AuthenticatedGeographyDemographyWatchRoute
   AuthenticatedGeographyDepartmentsRoute: typeof AuthenticatedGeographyDepartmentsRoute
   AuthenticatedGeographyImportRoute: typeof AuthenticatedGeographyImportRoute
+  AuthenticatedGeographyReferenceRoute: typeof AuthenticatedGeographyReferenceRouteWithChildren
   AuthenticatedGeographyRegionsRoute: typeof AuthenticatedGeographyRegionsRoute
   AuthenticatedGeographySitesRoute: typeof AuthenticatedGeographySitesRoute
   AuthenticatedGeographyIndexRoute: typeof AuthenticatedGeographyIndexRoute
@@ -1412,6 +1489,8 @@ const AuthenticatedGeographyRouteChildren: AuthenticatedGeographyRouteChildren =
     AuthenticatedGeographyDepartmentsRoute:
       AuthenticatedGeographyDepartmentsRoute,
     AuthenticatedGeographyImportRoute: AuthenticatedGeographyImportRoute,
+    AuthenticatedGeographyReferenceRoute:
+      AuthenticatedGeographyReferenceRouteWithChildren,
     AuthenticatedGeographyRegionsRoute: AuthenticatedGeographyRegionsRoute,
     AuthenticatedGeographySitesRoute: AuthenticatedGeographySitesRoute,
     AuthenticatedGeographyIndexRoute: AuthenticatedGeographyIndexRoute,
