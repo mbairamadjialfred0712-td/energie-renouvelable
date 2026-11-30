@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { NASA_FIELDS, parseNasaWeather, weatherIssues, weatherSampleSchema } from "@/features/weather/weather-model";
+import { weatherIssues, weatherSampleSchema } from "@/features/weather/weather-model";
 
 export const listWeather = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.from("site_weather_datasets").select("id,name,site_id,locality_id,source,reference,data_nature,radiation_unit,wind_height_m,status,period_start,period_end,created_at,study_sites(name),localities(name)").order("created_at", { ascending: false });
@@ -37,12 +37,10 @@ export const fetchNasaWeather = createServerFn({ method: "POST" }).middleware([r
   if (data.start < "2001-01-01" || duration < 0 || duration > 365 || Date.parse(data.end) >= Date.now()) throw new Error("Choisissez une période passée de 366 jours maximum, depuis 2001.");
   const { data: site } = await context.supabase.from("study_sites").select("latitude,longitude,locality_id").eq("id", data.site_id).maybeSingle();
   if (!site?.locality_id || site.latitude === null || site.longitude === null) throw new Error("Renseignez les coordonnées du site et sa localité avant la récupération.");
-  const url = new URL("https://power.larc.nasa.gov/api/temporal/hourly/point");
-  url.search = new URLSearchParams({ parameters: Object.values(NASA_FIELDS).join(","), community: "RE", latitude: String(site.latitude), longitude: String(site.longitude), start: data.start.replaceAll("-", ""), end: data.end.replaceAll("-", ""), format: "JSON", "time-standard": "UTC" }).toString();
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(55000) });
-    if (!response.ok) return { error: "NASA POWER est indisponible ou ne dispose pas de cette période. Réessayez avec une période plus courte.", preview: null };
-    const samples = parseNasaWeather(await response.json(), data.start, data.end);
-    return { error: null, preview: { samples, source: "NASA POWER — données satellitaires et réanalyse", reference: url.href, radiation_unit: "Wh/m²" as const, wind_height_m: 10, data_nature: "api" as const, provenance: { method: "NASA POWER hourly UTC", request_url: url.href, retrieved_at: new Date().toISOString(), limitations: "Données de grille, non mesurées sur le site. Rayonnements conservés en Wh/m² par intervalle horaire, sans conversion. Température à 2 m, vent à 10 m. Aucune interpolation ni remplacement des valeurs manquantes." } } };
-  } catch { return { error: "La récupération météo a échoué. Réessayez ou importez un fichier.", preview: null }; }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { retrieveNasa } = await import("./providers/nasa.server");
+    const result = await retrieveNasa(supabaseAdmin, context.userId, site.latitude, site.longitude, data.start, data.end);
+    return { error: null, preview: { samples: result.samples, source: "NASA POWER — données satellitaires et réanalyse", reference: result.url, radiation_unit: "Wh/m²" as const, wind_height_m: 10, data_nature: "api" as const, provenance: { method: "NASA POWER hourly UTC", request_url: result.url, retrieved_at: result.retrievedAt, limitations: "Données de grille, non mesurées sur le site. Rayonnements conservés en Wh/m² par intervalle horaire, sans conversion. Température à 2 m, vent à 10 m. Aucune interpolation ni remplacement des valeurs manquantes." } } };
+  } catch (e) { return { error: e instanceof Error ? e.message : "La récupération météo a échoué. Réessayez ou importez un fichier.", preview: null }; }
 });

@@ -10,6 +10,7 @@ import { ContextNavigation } from "./context-navigation";
 
 const nav = [
   { label: "Tableau de bord", to: "/dashboard", icon: LayoutDashboard },
+  { label: "Rechercher un lieu", to: "/geography/reference", icon: Map },
   { label: "Territoires", to: "/geography", icon: Map },
   { label: "Ressources", to: "/resources", icon: Sun },
   { label: "Demande énergétique", to: "/demand", icon: Activity },

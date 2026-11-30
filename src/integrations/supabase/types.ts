@@ -2427,6 +2427,7 @@ export type Database = {
           nasa_request_id: string | null
           owner_id: string
           pvgis_request_id: string | null
+          retrieval_warnings: Json
           site_id: string | null
           weather_dataset_id: string | null
         }
@@ -2438,6 +2439,7 @@ export type Database = {
           nasa_request_id?: string | null
           owner_id: string
           pvgis_request_id?: string | null
+          retrieval_warnings?: Json
           site_id?: string | null
           weather_dataset_id?: string | null
         }
@@ -2449,6 +2451,7 @@ export type Database = {
           nasa_request_id?: string | null
           owner_id?: string
           pvgis_request_id?: string | null
+          retrieval_warnings?: Json
           site_id?: string | null
           weather_dataset_id?: string | null
         }
@@ -3022,6 +3025,16 @@ export type Database = {
         Args: {
           _dossier: string
           _elevation: number
+          _owner: string
+          _provenance: Json
+          _samples: Json
+        }
+        Returns: string
+      }
+      prepare_site_reference_weather_nullable: {
+        Args: {
+          _dossier: string
+          _metadata: Json
           _owner: string
           _provenance: Json
           _samples: Json

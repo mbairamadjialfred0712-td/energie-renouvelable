@@ -34,6 +34,8 @@ export const createSiteDossier = createServerFn({ method: "POST" }).middleware([
     catch (e) { warnings.push(`${provider.toUpperCase()} : ${e instanceof Error ? e.message : "Source indisponible."}`); }
   };
   await Promise.all([saveReference("pvgis", () => retrievePvgis(supabaseAdmin, context.userId, data.latitude, data.longitude)), ...(data.nasaYear !== null ? [saveReference("nasa", () => retrieveNasa(supabaseAdmin, context.userId, data.latitude, data.longitude, `${data.nasaYear}-01-01`, `${data.nasaYear}-12-31`))] : [])]);
+  const warningSave = await supabaseAdmin.from("site_reference_dossiers").update({ retrieval_warnings: warnings }).eq("id", d.id).eq("owner_id", context.userId).select("id").single();
+  if (warningSave.error) throw new Error("Dossier créé, mais les alertes n’ont pas pu être conservées.");
   return { id: d.id, warnings };
 });
 
@@ -44,11 +46,11 @@ export const getSiteDossier = createServerFn({ method: "GET" }).middleware([requ
 export const retrieveDossierSource = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), provider: z.enum(["pvgis", "nasa"]), year: z.number().int().min(2001).max(2100).optional() }).parse(i)).handler(async ({ data, context }) => {
   const { assertCanRun } = await import("./engine-access.server"); await assertCanRun(context.supabase, context.userId);
   const { readDossier } = await import("./site-reference.server"); const d = await readDossier(context.supabase, context.userId, data.id); const g = d.dossier.geography;
+  if (d.dossier.weather_dataset_id && data.provider === "pvgis") throw new Error("Une fiche météo est déjà préparée. Créez un nouveau dossier pour conserver cette version.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   let requestId: string;
   if (data.provider === "pvgis") { const { retrievePvgis } = await import("./providers/pvgis.server"); requestId = (await retrievePvgis(supabaseAdmin, context.userId, g.latitude, g.longitude)).id; }
   else { if (!data.year || Date.UTC(data.year + 1, 0, 1) > Date.now()) throw new Error("Choisir une année NASA entièrement passée."); const { retrieveNasa } = await import("./providers/nasa.server"); requestId = (await retrieveNasa(supabaseAdmin, context.userId, g.latitude, g.longitude, `${data.year}-01-01`, `${data.year}-12-31`)).id; }
-  if (d.dossier.weather_dataset_id && data.provider === "pvgis") throw new Error("Une fiche météo est déjà préparée. Créez un nouveau dossier pour conserver cette version.");
   const r = await supabaseAdmin.from("site_reference_dossiers").update(data.provider === "pvgis" ? { pvgis_request_id: requestId } : { nasa_request_id: requestId }).eq("id", data.id).eq("owner_id", context.userId).select("id").single();
   if (r.error) throw new Error("La source n’a pas pu être liée au dossier."); return { ok: true };
 });
@@ -58,6 +60,6 @@ export const prepareReferenceStudy = createServerFn({ method: "POST" }).middlewa
   const { referenceWeather } = await import("./site-reference.server"); const p = await referenceWeather(context.supabase, context.userId, data.id);
   if (p.dossier.weather_dataset_id) return { weatherId: p.dossier.weather_dataset_id };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: id, error } = await supabaseAdmin.rpc("prepare_site_reference_weather", { _owner: context.userId, _dossier: data.id, _samples: p.samples, _provenance: p.provenance, _elevation: p.elevation });
+  const { data: id, error } = await supabaseAdmin.rpc("prepare_site_reference_weather_nullable", { _owner: context.userId, _dossier: data.id, _samples: p.samples, _provenance: p.provenance, _metadata: { elevation: p.elevation } });
   if (error || typeof id !== "string") throw new Error("La préparation du site et de la météo a été refusée."); return { weatherId: id };
 });

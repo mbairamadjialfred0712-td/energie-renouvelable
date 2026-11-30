@@ -7,8 +7,9 @@ export class ProviderError extends Error { constructor(public readonly code: str
 const ALLOWED = { pvgis: "re.jrc.ec.europa.eu", nasa: "power.larc.nasa.gov", nominatim: "nominatim.openstreetmap.org" };
 
 export async function fetchProvider(admin: SupabaseClient<Database>, ownerId: string, input: ProviderFetch, fetcher: typeof fetch = fetch) {
-  if (input.url.protocol !== "https:" || input.url.hostname !== ALLOWED[input.provider]) throw new ProviderError("url", "Adresse fournisseur refusée.");
+  if (input.url.protocol !== "https:" || input.url.hostname !== ALLOWED[input.provider] || input.url.username || input.url.password || (input.url.port && input.url.port !== "443")) throw new ProviderError("url", "Adresse fournisseur refusée.");
   const lease = await admin.rpc("claim_site_provider", { _owner: ownerId, _provider: input.provider, _version: input.version, _key: input.key, _type: input.type, _params: input.params, _url: input.url.href, _ttl_seconds: input.ttlSeconds });
+  if (lease.error?.message.includes("Nominatim provider busy")) throw new ProviderError("busy", "Le service de recherche est occupé. Patientez quelques secondes avant de réessayer.");
   if (lease.error) throw new ProviderError("journal", "Le contrôle du quota est indisponible ; aucun appel envoyé.");
   const claim = lease.data as { state?: string; id?: string } | null;
   if (claim?.state === "quota") throw new ProviderError("quota", "Quota quotidien atteint (20 récupérations par fournisseur et compte). Réessayez demain.");

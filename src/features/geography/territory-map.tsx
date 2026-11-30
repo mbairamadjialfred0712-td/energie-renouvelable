@@ -4,9 +4,9 @@ export type MapPoint = { id: string; name: string; latitude: number; longitude: 
 
 /**
  * Carte OpenStreetMap chargée uniquement dans le navigateur.
- * Seuls les points disposant de coordonnées GPS réelles sont affichés : aucune position n’est estimée.
+ * Seuls les points disposant de coordonnées enregistrées sont affichés ; leur précision reste celle de leur source.
  */
-export function TerritoryMap({ points }: { points: MapPoint[] }) {
+export function TerritoryMap({ points, onPointSelect }: { points: MapPoint[]; onPointSelect?: (latitude: number, longitude: number) => void }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -22,8 +22,10 @@ export function TerritoryMap({ points }: { points: MapPoint[] }) {
         attribution: "© contributeurs OpenStreetMap",
       }).addTo(map);
       const bounds: Array<[number, number]> = [];
+      const tokens = getComputedStyle(containerRef.current);
+      if (onPointSelect) map.on("click", (e: import("leaflet").LeafletMouseEvent) => onPointSelect(e.latlng.lat, e.latlng.lng));
       for (const point of points) {
-        const color = point.kind === "site" ? "#d4a017" : "#1f4e79";
+        const color = tokens.getPropertyValue(point.kind === "site" ? "--brand-highlight" : "--primary").trim();
         L.circleMarker([point.latitude, point.longitude], { radius: 7, color, fillColor: color, fillOpacity: 0.75, weight: 2 })
           .bindPopup(
             `<strong>${escapeHtml(point.name)}</strong><br/>${point.kind === "site" ? "Site d’étude" : "Localité"}${point.detail ? ` · ${escapeHtml(point.detail)}` : ""}<br/>${point.latitude.toFixed(5)}°, ${point.longitude.toFixed(5)}°`,
@@ -40,7 +42,7 @@ export function TerritoryMap({ points }: { points: MapPoint[] }) {
       map?.stop();
       map?.remove();
     };
-  }, [points]);
+  }, [points, onPointSelect]);
 
   return <div ref={containerRef} className="relative z-0 h-[420px] w-full border border-border bg-muted" aria-label="Carte des localités et sites d’étude" />;
 }

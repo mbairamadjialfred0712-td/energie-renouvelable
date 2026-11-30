@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 
 const tabs = [
+  { to: "/geography/reference", label: "Rechercher un lieu" },
   { to: "/geography", label: "Vue d’ensemble", exact: true },
   { to: "/geography/countries", label: "Pays" },
   { to: "/geography/demography-watch", label: "Suivi démographique" },

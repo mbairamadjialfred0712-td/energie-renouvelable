@@ -1,4 +1,5 @@
 /** Référentiel automatique de site — fonctions pures (aucun appel réseau, aucune donnée inventée). */
+import { z } from "zod";
 export const PVGIS_ADAPTER = "pvgis-tmy-5.3/1.0.0";
 export const NASA_ADAPTER = "nasa-power-hourly/1.0.0";
 export const NOMINATIM_ADAPTER = "nominatim-search/1.0.0";
@@ -36,7 +37,13 @@ export function analyzeHourly(timestamps: string[]): CalendarReport {
 export type PvgisRow = { raw_time: string; timestamp: string; ghi: number | null; dni: number | null; dhi: number | null; temp_air: number | null; wind_speed: number | null };
 export type PvgisTmy = { rows: PvgisRow[]; elevation: number | null; radiationDb: string; meteoDb: string; yearMin: number; yearMax: number; irradianceTimeOffset: number | null; monthsSelected: { month: number; year: number }[] };
 
-const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const num = (v: unknown) => { if (v === null || v === undefined) return null; if (typeof v !== "number" || !Number.isFinite(v)) throw new Error("Valeur fournisseur non numérique."); return v; };
+const pvgisSchema = z.object({
+  inputs: z.object({ location: z.object({ elevation: z.number().finite().nullable().optional(), irradiance_time_offset: z.number().finite().optional() }),
+    meteo_data: z.object({ radiation_db: z.string().min(1), meteo_db: z.string().min(1), year_min: z.number().int(), year_max: z.number().int() }) }),
+  outputs: z.object({ tmy_hourly: z.array(z.record(z.unknown())).max(8784), months_selected: z.array(z.object({ month: z.number().int().min(1).max(12), year: z.number().int() })).length(12) }),
+  meta: z.object({ outputs: z.object({ tmy_hourly: z.object({ variables: z.record(z.object({ units: z.string() })) }) }) }),
+});
 
 /**
  * Lecture de l’année type PVGIS (W/m², °C, m/s). Les horodatages fournisseur (mois issus d’années différentes)
@@ -44,27 +51,35 @@ const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : n
  * bissextile. Aucune valeur n’est décalée, interpolée ni remplacée. Toute anomalie est refusée.
  */
 export function parsePvgisTmy(payload: unknown): PvgisTmy {
-  const p = payload as { inputs?: { location?: { elevation?: unknown; irradiance_time_offset?: unknown }; meteo_data?: { radiation_db?: unknown; meteo_db?: unknown; year_min?: unknown; year_max?: unknown } }; outputs?: { tmy_hourly?: Record<string, unknown>[]; months_selected?: { month?: unknown; year?: unknown }[] } };
-  const hourly = p?.outputs?.tmy_hourly;
-  if (!Array.isArray(hourly)) throw new Error("Réponse PVGIS sans série horaire.");
+  const p = pvgisSchema.parse(payload);
+  const hourly = p.outputs.tmy_hourly;
+  const expectedUnits = { "G(h)": "W/m2", "Gb(n)": "W/m2", "Gd(h)": "W/m2", T2m: "degree Celsius", WS10m: "m/s" };
+  for (const [field, unit] of Object.entries(expectedUnits)) if (p.meta.outputs.tmy_hourly.variables[field]?.units !== unit) throw new Error(`Unité PVGIS inattendue pour ${field}.`);
+  if (p.inputs.meteo_data.year_min > p.inputs.meteo_data.year_max || new Set(p.outputs.months_selected.map((s) => s.month)).size !== 12) throw new Error("Période ou mois sélectionnés PVGIS incohérents.");
   const seen = new Set<string>();
   const rows = hourly.map((r, i) => {
     const raw = String(r["time(UTC)"] ?? "");
     const m = /^(\d{4})(\d{2})(\d{2}):(\d{2})00$/.exec(raw);
     if (!m) throw new Error(`Ligne PVGIS ${i + 1} : horodatage inattendu.`);
-    const [, , mo, d, h] = m;
+    const [, sourceYear, mo, d, h] = m;
     if (mo === "02" && d === "29") throw new Error("PVGIS a renvoyé un 29 février : année type refusée.");
     const timestamp = `${REFERENCE_YEAR}-${mo}-${d}T${h}:00:00Z`;
+    const sourceTimestamp = `${sourceYear}-${mo}-${d}T${h}:00:00Z`;
+    const sourceMs = Date.parse(sourceTimestamp);
+    const monthSelection = p.outputs.months_selected.find((s) => s.month === Number(mo));
+    if (!Number.isFinite(sourceMs) || new Date(sourceMs).toISOString().replace(".000Z", "Z") !== sourceTimestamp || monthSelection?.year !== Number(sourceYear)) throw new Error("Horodatage source ou mois sélectionné PVGIS incohérent.");
     if (new Date(Date.parse(timestamp)).toISOString().replace(".000Z", "Z") !== timestamp) throw new Error(`Ligne PVGIS ${i + 1} : date impossible.`);
     if (seen.has(timestamp)) throw new Error("Heure dupliquée dans l’année type PVGIS.");
     seen.add(timestamp);
-    return { raw_time: raw, timestamp, ghi: num(r["G(h)"]), dni: num(r["Gb(n)"]), dhi: num(r["Gd(h)"]), temp_air: num(r["T2m"]), wind_speed: num(r["WS10m"]) };
+    const row = { raw_time: raw, timestamp, ghi: num(r["G(h)"]), dni: num(r["Gb(n)"]), dhi: num(r["Gd(h)"]), temp_air: num(r["T2m"]), wind_speed: num(r["WS10m"]) };
+    if ([row.ghi, row.dni, row.dhi, row.wind_speed].some((v) => v !== null && v < 0) || (row.temp_air !== null && row.temp_air < -273.15)) throw new Error("Valeur PVGIS physiquement invalide.");
+    return row;
   });
   const sorted = [...rows].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
   if (sorted.some((r, i) => r !== rows[i])) throw new Error("Ordre temporel PVGIS inattendu.");
   const report = analyzeHourly(rows.map((r) => r.timestamp));
   if (report.status !== "complete_8760") throw new Error(`Année type PVGIS refusée : ${report.reason}`);
-  const md = p.inputs?.meteo_data ?? {};
+  const md = p.inputs.meteo_data;
   return { rows, elevation: num(p.inputs?.location?.elevation), radiationDb: String(md.radiation_db ?? "inconnue"), meteoDb: String(md.meteo_db ?? "inconnue"), yearMin: Number(md.year_min), yearMax: Number(md.year_max), irradianceTimeOffset: num(p.inputs?.location?.irradiance_time_offset),
     monthsSelected: (p.outputs?.months_selected ?? []).map((s) => ({ month: Number(s.month), year: Number(s.year) })) };
 }

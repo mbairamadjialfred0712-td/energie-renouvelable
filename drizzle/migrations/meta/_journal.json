@@ -225,6 +225,13 @@
       "when": 1795925689846,
       "tag": "0031_prepare_site_reference_weather",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796008897682,
+      "tag": "0032_site_reference_guards",
+      "breakpoints": true
     }
   ]
 }
