@@ -1,5 +1,10 @@
 # Feuille de route
 
+## PROMPT 26 — audit temporel PVGIS (01/12/2026)
+- [ ] Examiner les réponses réelles sur quatre localités et la documentation PVGIS 5.3 ; auditer le contrat PV/batterie.
+- [ ] Ajouter et exécuter des tests d’audit sans modifier les moteurs, données originales, simulations ou permissions.
+- [ ] Livrer VALIDATION_ALIGNEMENT_TEMPOREL_PVGIS.md avec preuves, méthodes comparées, limites et décision soumise à Joël ; aucun raccordement ni publication.
+
 ## PROMPT 25 — référentiel automatique de site (26/11/2026)
 - [x] Auditer calendriers PV/batterie et fournisseurs ; conserver les années bissextiles brutes sans stratégie scientifique inventée.
 - [x] Recherche géographique, adaptateurs PVGIS/NASA côté serveur, cache/quota et dossier de site traçable ; préserver les permissions existantes.
