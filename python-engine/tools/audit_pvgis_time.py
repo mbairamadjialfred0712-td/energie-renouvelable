@@ -47,18 +47,22 @@ def audit(payload: dict) -> dict:
     # min_count prevents missing data from becoming zero/partial annual totals.
     annual = values[["G(h)", "Gb(n)", "Gd(h)"]].sum(min_count=len(rows)) / 1000
     result["sum_hourly_sample_proxy_kwh_m2"] = {k: None if pd.isna(v) else float(v) for k, v in annual.items()}
-    days = pd.DataFrame(values[["G(h)", "Gb(n)", "Gd(h)"]].to_numpy(), index=reference).resample("D").sum(min_count=24) / 1000
+    days = pd.DataFrame(values[["G(h)", "Gb(n)", "Gd(h)"]].to_numpy(), index=reference, columns=["G(h)", "Gb(n)", "Gd(h)"]).resample("D").sum(min_count=24) / 1000
     result["daily_sample_proxy_range_kwh_m2"] = {str(k): [float(days[k].min()), float(days[k].max())] for k in days.columns}
     result["geometry"] = {}
     # Geometric (not refracted) solar position using pvlib's NREL SPA implementation.
     # Thresholds are diagnostic screens only, not acceptance criteria.
-    for name, stamps, delta in [("reference_no_offset", reference, 0), ("reference_provider_offset", reference, offset),
-                                ("reference_half_hour", reference, .5), ("source_provider_offset", source, offset)]:
-        position = pvlib.solarposition.get_solarposition(stamps + pd.Timedelta(hours=delta), loc["latitude"], loc["longitude"], altitude=loc["elevation"])
+    cases = [("reference_no_offset", reference, 0), ("reference_provider_offset", reference, offset),
+             ("reference_half_hour", reference, .5), ("source_provider_offset", source, offset)]
+    positions = {name: pvlib.solarposition.get_solarposition(stamps + pd.Timedelta(hours=delta), loc["latitude"], loc["longitude"], altitude=loc["elevation"]) for name, stamps, delta in cases}
+    # Same daytime sample mask across methods: differences cannot come from differing row selections.
+    common_daytime = np.logical_and.reduce([position["elevation"].to_numpy() > 5 for position in positions.values()])
+    for name, stamps, delta in cases:
+        position = positions[name]
         zenith = position["zenith"].to_numpy()
         elevation = position["elevation"].to_numpy()
         ghi, dni, dhi = (values[k].to_numpy() for k in ["G(h)", "Gb(n)", "Gd(h)"])
-        mask = (elevation > 5) & np.isfinite(ghi) & np.isfinite(dni) & np.isfinite(dhi)
+        mask = common_daytime & np.isfinite(ghi) & np.isfinite(dni) & np.isfinite(dhi)
         residual = ghi[mask] - (dni[mask] * np.cos(np.radians(zenith[mask])) + dhi[mask])
         night = elevation < -3
         result["geometry"][name] = {

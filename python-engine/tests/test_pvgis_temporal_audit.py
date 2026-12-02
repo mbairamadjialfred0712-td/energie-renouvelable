@@ -11,6 +11,8 @@ from tools.audit_pvgis_time import audit
 from tests.test_pv_engine import _tmy_request, _errors
 from tests.test_battery_engine import req as battery_request
 from app.engines.battery.engine import BatteryEngine
+from app.api.schemas.contract import SimulationRequest
+from app.engines.pv.engine import PVWattsV8Engine
 
 
 @pytest.fixture(scope="module")
@@ -92,3 +94,56 @@ def test_equal_pv_total_does_not_imply_equal_battery_dispatch():
     assert a.results["pv_total_energy"].value == b.results["pv_total_energy"].value
     assert a.results["energy_not_served"].value == 0
     assert b.results["energy_not_served"].value == 2
+
+
+@pytest.fixture(scope="module")
+def pinned_pysam_probe():
+    """Probe the pinned binary with the existing NREL regression fixture, never African site data."""
+    from unittest.mock import patch
+    import PySAM.Pvwattsv8 as pvwatts
+    models = []
+    new = pvwatts.new
+
+    def capture():
+        model = new()
+        models.append(model)
+        return model
+
+    with patch("app.engines.pv.engine.pvwatts.new", capture):
+        PVWattsV8Engine().run(SimulationRequest.model_validate(_tmy_request()))
+    base = models[0].export()
+    resource = base["SolarResource"]["solar_resource_data"]
+    outputs = {}
+    for name, minutes in [("zero", 0.), ("half", 30.), ("offset", .1213 * 60), ("no_minutes", None), ("ghi_zero", 0.)]:
+        model = new()
+        model.assign(copy.deepcopy(base))
+        r = copy.deepcopy(resource)
+        if minutes is None:
+            r.pop("minute")
+        else:
+            r["minute"] = [minutes] * 8760
+        if name == "ghi_zero":
+            r["gh"] = [0.] * 8760
+        model.SolarResource.solar_resource_data = r
+        try:
+            model.execute(0)
+            outputs[name] = model.Outputs.export()
+        except Exception as exc:
+            outputs[name] = {"error": str(exc)}
+    return outputs
+
+
+def test_pinned_binary_uses_declared_minute_instead_of_automatic_midpoint(pinned_pysam_probe):
+    assert pinned_pysam_probe["zero"]["ts_shift_hours"] == 0
+    assert pinned_pysam_probe["half"]["ts_shift_hours"] == .5
+    assert pinned_pysam_probe["offset"]["ts_shift_hours"] == pytest.approx(.1213)
+    assert max(abs(a - b) for a, b in zip(pinned_pysam_probe["zero"]["ac"], pinned_pysam_probe["half"]["ac"])) > 100
+
+
+def test_pinned_dictionary_resource_requires_minutes(pinned_pysam_probe):
+    assert "minute column required" in pinned_pysam_probe["no_minutes"]["error"]
+
+
+def test_pinned_pvwatts_irradiance_uses_dni_dhi_not_ghi(pinned_pysam_probe):
+    assert pinned_pysam_probe["zero"]["ac"] == pinned_pysam_probe["ghi_zero"]["ac"]
+    assert pinned_pysam_probe["zero"]["poa"] == pinned_pysam_probe["ghi_zero"]["poa"]
