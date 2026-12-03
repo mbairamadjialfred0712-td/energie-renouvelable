@@ -1,9 +1,10 @@
 # Feuille de route
 
 ## PROMPT 26 — audit temporel PVGIS (01/12/2026)
-- [ ] Examiner les réponses réelles sur quatre localités et la documentation PVGIS 5.3 ; auditer le contrat PV/batterie.
-- [ ] Ajouter et exécuter des tests d’audit sans modifier les moteurs, données originales, simulations ou permissions.
-- [ ] Livrer VALIDATION_ALIGNEMENT_TEMPOREL_PVGIS.md avec preuves, méthodes comparées, limites et décision soumise à Joël ; aucun raccordement ni publication.
+- [x] Examiner six réponses réelles sur quatre localités/deux fenêtres supplémentaires et la documentation PVGIS 5.3 ; distinguer instant satellite, fuseau et intervalle ; binaire PySAM 7.1.1.post1 sondé uniquement sur fixture NREL.
+- [x] Ajouter 6 cas TS et 13 cas Python d’audit ; 62 TS ciblés et 258 Python réussis, sans modification des moteurs, données originales, simulations ou permissions.
+- [x] Livrer VALIDATION_ALIGNEMENT_TEMPOREL_PVGIS.md et PVGIS_TEMPORAL_AUDIT_EVIDENCE.json avec preuves, méthodes comparées et limites ; aucun raccordement ni publication.
+- [ ] Prochaine phase isolée : accord de Joël sur la séparation calendrier énergétique/instant solaire et critères d’acceptation requis ; intégration PVGIS opérationnelle toujours bloquée, années réelles bissextiles intactes.
 
 ## PROMPT 25 — référentiel automatique de site (26/11/2026)
 - [x] Auditer calendriers PV/batterie et fournisseurs ; conserver les années bissextiles brutes sans stratégie scientifique inventée.

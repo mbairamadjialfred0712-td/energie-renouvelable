@@ -1,7 +1,7 @@
 # ENERGIE RENOUVELABLE — Audit et décision sur l’alignement temporel PVGIS
 
 **Destinataire : N’guessan Joël Dje**  
-**Date de clôture : 2 décembre 2026, UTC**  
+**Date de clôture : 3 décembre 2026, UTC**  
 **Périmètre : PROMPT 26, PVGIS 5.3 TMY → PVWatts v8 → batterie**  
 **Statut : audit documenté, intégration opérationnelle non autorisée**
 
@@ -34,7 +34,7 @@ Aucune équation, donnée originale, simulation enregistrée, autorisation ou co
 
 ## 1. Sources et preuves
 
-Les premières consultations ont eu lieu le 1er décembre 2026. Après reprise de session, six réponses ont été récupérées à nouveau le 2 décembre ; les diagnostics chiffrés ci-dessous portent sur ces dernières réponses. Les paramètres, dates UTC, empreintes SHA-256, mois sélectionnés, unités et résultats sont conservés dans **`PVGIS_TEMPORAL_AUDIT_EVIDENCE.json`**, annexe du présent rapport. Les charges utiles intégrales restent des fichiers temporaires, pas des données importées en production.
+Les premières consultations ont eu lieu le 1er décembre 2026. Après reprises de session, six réponses ont été récupérées à nouveau les 2 et 3 décembre ; les diagnostics chiffrés ci-dessous et l’annexe portent sur la campagne finale du 3 décembre (02:10–02:11 UTC). Les empreintes des quatre réponses principales sont identiques à celles du 1er décembre. Les paramètres, dates UTC, empreintes SHA-256, mois sélectionnés, unités et résultats sont conservés dans **`PVGIS_TEMPORAL_AUDIT_EVIDENCE.json`**, annexe du présent rapport. Les charges utiles intégrales restent des fichiers temporaires, pas des données importées en production.
 
 Une lecture seule du cache existant confirme le dossier Dapaong : coordonnées 10,8595 / 0,2043, altitude 347 m, 8 760 lignes, SARAH3/ERA5, fenêtre 2005–2023, décalage 0,1213 h, récupération du 1er décembre à 00:32:22,960 UTC. La première ligne porte `20130101:0000`, GHI/DNI/DHI nuls et température 23,11 °C. Le dossier n’a pas été réécrit.
 
