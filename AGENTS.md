@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Project architecture
-- Keep PVGIS temporal diagnostics in development-only offline tooling, separate from adapters and production engines; diagnostic geometry and synthetic regressions are not scientific approval or permission to connect weather.
+- Keep PVGIS temporal diagnostics and candidate dual clocks in development-only offline tooling, separate from adapters and production engines; preserve row identity and UTC energy labels independently of solar instants because geometry must not shift demand or battery intervals. Diagnostic and synthetic regressions are not scientific approval or permission to connect weather.
 - Site reference providers run in independent server-only adapters behind durable owner-scoped cache and atomic global quotas; keep raw payloads immutable and geography precision explicit. TMY reference labels never replace source timestamps, and historical leap years stay blocked from automatic PV/battery handoff. Preparation creates unverified weather, never calculates production.
 - Share audited calculation scopes between Simulations and Technologies independently of runtime capabilities; this prevents service declarations from implying scientific validation or hiding application-side finance and optimization.
 - Resource and technology overviews reuse the dedicated authenticated list functions and query keys with pure inventory selectors; distinguish resource, weather, configuration and completed-calculation counts rather than inferring scientific readiness.

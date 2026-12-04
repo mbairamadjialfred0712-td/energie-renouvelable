@@ -1,10 +1,16 @@
 # Feuille de route
 
+## Tests isolés PVGIS autorisés par Joël — 04/12/2026
+- [x] Construire une méthode candidate hors application séparant intervalles énergétiques UTC et instants solaires ; valeurs et provenance conservées sur six réponses publiques identiques à la campagne précédente.
+- [x] Tester offsets, bords annuels, météo non solaire, géométrie synthétique et régressions PV/batterie sans raccorder de données PVGIS aux moteurs ; 280 Python et 62 TS ciblés réussis.
+- [x] Rédiger TESTS_ISOLES_HORLOGES_PVGIS.md et PVGIS_ISOLATED_CLOCK_EVIDENCE.json ; aucune publication ni validation scientifique implicite.
+- [ ] Phase suivante hors autorisation actuelle : critères scientifiques, représentation horaire SARAH/ERA5 et données d’installation/demande à approuver avant adaptation du contrat ou raccordement.
+
 ## PROMPT 26 — audit temporel PVGIS (01/12/2026)
 - [x] Examiner six réponses réelles sur quatre localités/deux fenêtres supplémentaires et la documentation PVGIS 5.3 ; distinguer instant satellite, fuseau et intervalle ; binaire PySAM 7.1.1.post1 sondé uniquement sur fixture NREL.
 - [x] Ajouter 6 cas TS et 13 cas Python d’audit ; 62 TS ciblés et 258 Python réussis, sans modification des moteurs, données originales, simulations ou permissions.
 - [x] Livrer VALIDATION_ALIGNEMENT_TEMPOREL_PVGIS.md et PVGIS_TEMPORAL_AUDIT_EVIDENCE.json avec preuves, méthodes comparées et limites ; aucun raccordement ni publication.
-- [ ] Prochaine phase isolée : accord de Joël sur la séparation calendrier énergétique/instant solaire et critères d’acceptation requis ; intégration PVGIS opérationnelle toujours bloquée, années réelles bissextiles intactes.
+- [x] Prochaine phase isolée autorisée par Joël le 04/12/2026 ; accord limité aux tests, sans raccordement ni publication. Critères d’acceptation scientifique et intégration restent à valider ; années réelles bissextiles intactes.
 
 ## PROMPT 25 — référentiel automatique de site (26/11/2026)
 - [x] Auditer calendriers PV/batterie et fournisseurs ; conserver les années bissextiles brutes sans stratégie scientifique inventée.

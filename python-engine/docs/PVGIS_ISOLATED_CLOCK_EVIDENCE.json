@@ -1,0 +1,1438 @@
+{
+  "created_utc": "2026-12-04T08:40:34.938660+00:00",
+  "scope": "Offline clocks and solar geometry only; no PVGIS input sent to a PV/battery engine",
+  "scientific_approval": false,
+  "python": "3.13.18",
+  "packages": {
+    "pvlib": "0.11.2",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "nrel-pysam": "7.1.1.post1"
+  },
+  "sites": {
+    "abidjan": {
+      "sha256": "30a696ca173be336f3541f12e2de16cc1f16ae1d3d7c471908fe1bcd8613bb83",
+      "source_and_values_unchanged": true,
+      "energy_count": 8760,
+      "solar_count": 8760,
+      "first_source_label": "20120101:0000",
+      "last_source_label": "20121231:2300",
+      "first_energy_utc": "2023-01-01T00:00:00+00:00",
+      "last_energy_utc": "2023-12-31T23:00:00+00:00",
+      "first_solar_utc": "2023-01-01T00:06:38.160000+00:00",
+      "last_solar_utc": "2023-12-31T23:06:38.160000+00:00",
+      "offset_seconds": 398.16,
+      "all_offsets_preserved": true,
+      "diagnostics": {
+        "location": {
+          "latitude": 5.36,
+          "longitude": -4.0083,
+          "elevation": 50.0,
+          "irradiance_time_offset": 0.1106
+        },
+        "meteo_data": {
+          "radiation_db": "PVGIS-SARAH3",
+          "meteo_db": "ERA5",
+          "year_min": 2005,
+          "year_max": 2023,
+          "use_horizon": true,
+          "horizon_db": "DEM-calculated"
+        },
+        "months_selected": [
+          {
+            "month": 1,
+            "year": 2012
+          },
+          {
+            "month": 2,
+            "year": 2021
+          },
+          {
+            "month": 3,
+            "year": 2022
+          },
+          {
+            "month": 4,
+            "year": 2011
+          },
+          {
+            "month": 5,
+            "year": 2014
+          },
+          {
+            "month": 6,
+            "year": 2013
+          },
+          {
+            "month": 7,
+            "year": 2009
+          },
+          {
+            "month": 8,
+            "year": 2010
+          },
+          {
+            "month": 9,
+            "year": 2017
+          },
+          {
+            "month": 10,
+            "year": 2012
+          },
+          {
+            "month": 11,
+            "year": 2009
+          },
+          {
+            "month": 12,
+            "year": 2012
+          }
+        ],
+        "count": 8760,
+        "duplicate_reference_timestamps": 0,
+        "reference_monotonic": true,
+        "complete_reference_8760": true,
+        "source_month_year_matches": true,
+        "source_years": [
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2017,
+          2021,
+          2022
+        ],
+        "missing": {
+          "G(h)": 0,
+          "Gb(n)": 0,
+          "Gd(h)": 0,
+          "T2m": 0,
+          "WS10m": 0
+        },
+        "negative_radiation_or_wind": 0,
+        "temperature_range_c": [
+          22.22,
+          30.91
+        ],
+        "units": {
+          "T2m": {
+            "description": "2-m air temperature",
+            "units": "degree Celsius"
+          },
+          "RH": {
+            "description": "relative humidity",
+            "units": "%"
+          },
+          "G(h)": {
+            "description": "Global irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "Gb(n)": {
+            "description": "Beam/direct irradiance on a plane always normal to sun rays",
+            "units": "W/m2"
+          },
+          "Gd(h)": {
+            "description": "Diffuse irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "IR(h)": {
+            "description": "Surface infrared (thermal) irradiance on a horizontal plane",
+            "units": "W/m2"
+          },
+          "WS10m": {
+            "description": "10-m total wind speed",
+            "units": "m/s"
+          },
+          "WD10m": {
+            "description": "10-m wind direction (0 = N, 90 = E)",
+            "units": "degree"
+          },
+          "SP": {
+            "description": "Surface (air) pressure",
+            "units": "Pa"
+          }
+        },
+        "first_raw_timestamp": "20120101:0000",
+        "last_raw_timestamp": "20121231:2300",
+        "sum_hourly_sample_proxy_kwh_m2": {
+          "G(h)": 1799.311,
+          "Gb(n)": 1229.72339,
+          "Gd(h)": 947.156
+        },
+        "daily_sample_proxy_range_kwh_m2": {
+          "G(h)": [
+            0.873,
+            7.294
+          ],
+          "Gb(n)": [
+            0.0,
+            7.499089999999999
+          ],
+          "Gd(h)": [
+            0.873,
+            3.505
+          ]
+        },
+        "geometry": {
+          "reference_no_offset": {
+            "offset_hours": 0.0,
+            "daytime_tested": 4015,
+            "closure_rmse_w_m2": 6.339155414082148,
+            "closure_abs_p95_w_m2": 12.765431643179445,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_provider_offset": {
+            "offset_hours": 0.1106,
+            "daytime_tested": 4015,
+            "closure_rmse_w_m2": 0.47301815818178505,
+            "closure_abs_p95_w_m2": 1.0917033526745967,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_half_hour": {
+            "offset_hours": 0.5,
+            "daytime_tested": 4015,
+            "closure_rmse_w_m2": 22.863440539989888,
+            "closure_abs_p95_w_m2": 45.90493139480855,
+            "night_positive_gt5_each_variable": {
+              "ghi": 11,
+              "dni": 0,
+              "dhi": 11
+            }
+          },
+          "source_provider_offset": {
+            "offset_hours": 0.1106,
+            "daytime_tested": 4015,
+            "closure_rmse_w_m2": 0.38976590034998404,
+            "closure_abs_p95_w_m2": 0.9300278445653696,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          }
+        },
+        "reference_sunrise_sunset_utc": {
+          "2023-03-21": {
+            "sunrise": "2023-03-21 06:19:55.601341184+00:00",
+            "sunset": "2023-03-21 18:26:39.508962560+00:00",
+            "transit": "2023-03-21 12:23:15.311853056+00:00"
+          },
+          "2023-06-21": {
+            "sunrise": "2023-06-21 06:04:46.595900416+00:00",
+            "sunset": "2023-06-21 18:30:50.748518400+00:00",
+            "transit": "2023-06-21 12:17:48.666912+00:00"
+          },
+          "2023-12-21": {
+            "sunrise": "2023-12-21 06:19:31.380995328+00:00",
+            "sunset": "2023-12-21 18:08:25.242365952+00:00",
+            "transit": "2023-12-21 12:13:58.338764544+00:00"
+          }
+        }
+      }
+    },
+    "cotonou": {
+      "sha256": "bb4f35dd14f8e19dfde63e8d2da35445ce9bcf735c9becaf8a8d42e1057cce32",
+      "source_and_values_unchanged": true,
+      "energy_count": 8760,
+      "solar_count": 8760,
+      "first_source_label": "20230101:0000",
+      "last_source_label": "20221231:2300",
+      "first_energy_utc": "2023-01-01T00:00:00+00:00",
+      "last_energy_utc": "2023-12-31T23:00:00+00:00",
+      "first_solar_utc": "2023-01-01T00:06:45.360000+00:00",
+      "last_solar_utc": "2023-12-31T23:06:45.360000+00:00",
+      "offset_seconds": 405.36,
+      "all_offsets_preserved": true,
+      "diagnostics": {
+        "location": {
+          "latitude": 6.3654,
+          "longitude": 2.4183,
+          "elevation": 7.0,
+          "irradiance_time_offset": 0.1126
+        },
+        "meteo_data": {
+          "radiation_db": "PVGIS-SARAH3",
+          "meteo_db": "ERA5",
+          "year_min": 2005,
+          "year_max": 2023,
+          "use_horizon": true,
+          "horizon_db": "DEM-calculated"
+        },
+        "months_selected": [
+          {
+            "month": 1,
+            "year": 2023
+          },
+          {
+            "month": 2,
+            "year": 2018
+          },
+          {
+            "month": 3,
+            "year": 2012
+          },
+          {
+            "month": 4,
+            "year": 2020
+          },
+          {
+            "month": 5,
+            "year": 2017
+          },
+          {
+            "month": 6,
+            "year": 2013
+          },
+          {
+            "month": 7,
+            "year": 2006
+          },
+          {
+            "month": 8,
+            "year": 2008
+          },
+          {
+            "month": 9,
+            "year": 2012
+          },
+          {
+            "month": 10,
+            "year": 2008
+          },
+          {
+            "month": 11,
+            "year": 2007
+          },
+          {
+            "month": 12,
+            "year": 2022
+          }
+        ],
+        "count": 8760,
+        "duplicate_reference_timestamps": 0,
+        "reference_monotonic": true,
+        "complete_reference_8760": true,
+        "source_month_year_matches": true,
+        "source_years": [
+          2006,
+          2007,
+          2008,
+          2012,
+          2013,
+          2017,
+          2018,
+          2020,
+          2022,
+          2023
+        ],
+        "missing": {
+          "G(h)": 0,
+          "Gb(n)": 0,
+          "Gd(h)": 0,
+          "T2m": 0,
+          "WS10m": 0
+        },
+        "negative_radiation_or_wind": 0,
+        "temperature_range_c": [
+          23.93,
+          29.42
+        ],
+        "units": {
+          "T2m": {
+            "description": "2-m air temperature",
+            "units": "degree Celsius"
+          },
+          "RH": {
+            "description": "relative humidity",
+            "units": "%"
+          },
+          "G(h)": {
+            "description": "Global irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "Gb(n)": {
+            "description": "Beam/direct irradiance on a plane always normal to sun rays",
+            "units": "W/m2"
+          },
+          "Gd(h)": {
+            "description": "Diffuse irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "IR(h)": {
+            "description": "Surface infrared (thermal) irradiance on a horizontal plane",
+            "units": "W/m2"
+          },
+          "WS10m": {
+            "description": "10-m total wind speed",
+            "units": "m/s"
+          },
+          "WD10m": {
+            "description": "10-m wind direction (0 = N, 90 = E)",
+            "units": "degree"
+          },
+          "SP": {
+            "description": "Surface (air) pressure",
+            "units": "Pa"
+          }
+        },
+        "first_raw_timestamp": "20230101:0000",
+        "last_raw_timestamp": "20221231:2300",
+        "sum_hourly_sample_proxy_kwh_m2": {
+          "G(h)": 1994.439,
+          "Gb(n)": 1595.64698,
+          "Gd(h)": 845.976
+        },
+        "daily_sample_proxy_range_kwh_m2": {
+          "G(h)": [
+            0.886,
+            7.356
+          ],
+          "Gb(n)": [
+            0.02062,
+            7.5078700000000005
+          ],
+          "Gd(h)": [
+            0.874,
+            3.43
+          ]
+        },
+        "geometry": {
+          "reference_no_offset": {
+            "offset_hours": 0.0,
+            "daytime_tested": 3911,
+            "closure_rmse_w_m2": 7.550935565896131,
+            "closure_abs_p95_w_m2": 14.019831145125437,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_provider_offset": {
+            "offset_hours": 0.1126,
+            "daytime_tested": 3911,
+            "closure_rmse_w_m2": 0.5656998914452158,
+            "closure_abs_p95_w_m2": 1.2661946171140244,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_half_hour": {
+            "offset_hours": 0.5,
+            "daytime_tested": 3911,
+            "closure_rmse_w_m2": 25.635576612149986,
+            "closure_abs_p95_w_m2": 46.825593634927145,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "source_provider_offset": {
+            "offset_hours": 0.1126,
+            "daytime_tested": 3911,
+            "closure_rmse_w_m2": 0.44361143774627376,
+            "closure_abs_p95_w_m2": 1.040228395911356,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          }
+        },
+        "reference_sunrise_sunset_utc": {
+          "2023-03-21": {
+            "sunrise": "2023-03-21 05:54:12.734830336+00:00",
+            "sunset": "2023-03-21 18:00:59.089858560+00:00",
+            "transit": "2023-03-21 11:57:33.244340992+00:00"
+          },
+          "2023-06-21": {
+            "sunrise": "2023-06-21 05:37:17.658996480+00:00",
+            "sunset": "2023-06-21 18:06:54.451939072+00:00",
+            "transit": "2023-06-21 11:52:06.048084736+00:00"
+          },
+          "2023-12-21": {
+            "sunrise": "2023-12-21 05:55:33.847669248+00:00",
+            "sunset": "2023-12-21 17:40:56.931186176+00:00",
+            "transit": "2023-12-21 11:48:15.423523328+00:00"
+          }
+        }
+      }
+    },
+    "dapaong": {
+      "sha256": "c9e8ea3e6e3403e897e4e6fca5bf9e9316da13ee2fc8ec0e09338ff2e2331487",
+      "source_and_values_unchanged": true,
+      "energy_count": 8760,
+      "solar_count": 8760,
+      "first_source_label": "20130101:0000",
+      "last_source_label": "20071231:2300",
+      "first_energy_utc": "2023-01-01T00:00:00+00:00",
+      "last_energy_utc": "2023-12-31T23:00:00+00:00",
+      "first_solar_utc": "2023-01-01T00:07:16.680000+00:00",
+      "last_solar_utc": "2023-12-31T23:07:16.680000+00:00",
+      "offset_seconds": 436.68,
+      "all_offsets_preserved": true,
+      "diagnostics": {
+        "location": {
+          "latitude": 10.8595,
+          "longitude": 0.2043,
+          "elevation": 347.0,
+          "irradiance_time_offset": 0.1213
+        },
+        "meteo_data": {
+          "radiation_db": "PVGIS-SARAH3",
+          "meteo_db": "ERA5",
+          "year_min": 2005,
+          "year_max": 2023,
+          "use_horizon": true,
+          "horizon_db": "DEM-calculated"
+        },
+        "months_selected": [
+          {
+            "month": 1,
+            "year": 2013
+          },
+          {
+            "month": 2,
+            "year": 2019
+          },
+          {
+            "month": 3,
+            "year": 2014
+          },
+          {
+            "month": 4,
+            "year": 2023
+          },
+          {
+            "month": 5,
+            "year": 2023
+          },
+          {
+            "month": 6,
+            "year": 2019
+          },
+          {
+            "month": 7,
+            "year": 2005
+          },
+          {
+            "month": 8,
+            "year": 2012
+          },
+          {
+            "month": 9,
+            "year": 2008
+          },
+          {
+            "month": 10,
+            "year": 2008
+          },
+          {
+            "month": 11,
+            "year": 2017
+          },
+          {
+            "month": 12,
+            "year": 2007
+          }
+        ],
+        "count": 8760,
+        "duplicate_reference_timestamps": 0,
+        "reference_monotonic": true,
+        "complete_reference_8760": true,
+        "source_month_year_matches": true,
+        "source_years": [
+          2005,
+          2007,
+          2008,
+          2012,
+          2013,
+          2014,
+          2017,
+          2019,
+          2023
+        ],
+        "missing": {
+          "G(h)": 0,
+          "Gb(n)": 0,
+          "Gd(h)": 0,
+          "T2m": 0,
+          "WS10m": 0
+        },
+        "negative_radiation_or_wind": 0,
+        "temperature_range_c": [
+          15.91,
+          41.02
+        ],
+        "units": {
+          "T2m": {
+            "description": "2-m air temperature",
+            "units": "degree Celsius"
+          },
+          "RH": {
+            "description": "relative humidity",
+            "units": "%"
+          },
+          "G(h)": {
+            "description": "Global irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "Gb(n)": {
+            "description": "Beam/direct irradiance on a plane always normal to sun rays",
+            "units": "W/m2"
+          },
+          "Gd(h)": {
+            "description": "Diffuse irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "IR(h)": {
+            "description": "Surface infrared (thermal) irradiance on a horizontal plane",
+            "units": "W/m2"
+          },
+          "WS10m": {
+            "description": "10-m total wind speed",
+            "units": "m/s"
+          },
+          "WD10m": {
+            "description": "10-m wind direction (0 = N, 90 = E)",
+            "units": "degree"
+          },
+          "SP": {
+            "description": "Surface (air) pressure",
+            "units": "Pa"
+          }
+        },
+        "first_raw_timestamp": "20130101:0000",
+        "last_raw_timestamp": "20071231:2300",
+        "sum_hourly_sample_proxy_kwh_m2": {
+          "G(h)": 2195.685,
+          "Gb(n)": 1952.47649,
+          "Gd(h)": 825.416
+        },
+        "daily_sample_proxy_range_kwh_m2": {
+          "G(h)": [
+            1.18,
+            7.561
+          ],
+          "Gb(n)": [
+            0.0,
+            8.04393
+          ],
+          "Gd(h)": [
+            1.18,
+            3.378
+          ]
+        },
+        "geometry": {
+          "reference_no_offset": {
+            "offset_hours": 0.0,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 9.384076678569064,
+            "closure_abs_p95_w_m2": 15.613835986366112,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_provider_offset": {
+            "offset_hours": 0.1213,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.6613254156996607,
+            "closure_abs_p95_w_m2": 1.4023185364223165,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_half_hour": {
+            "offset_hours": 0.5,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 29.26245923911299,
+            "closure_abs_p95_w_m2": 48.51246861989163,
+            "night_positive_gt5_each_variable": {
+              "ghi": 7,
+              "dni": 0,
+              "dhi": 7
+            }
+          },
+          "source_provider_offset": {
+            "offset_hours": 0.1213,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.59691332816046,
+            "closure_abs_p95_w_m2": 1.3210696085196103,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          }
+        },
+        "reference_sunrise_sunset_utc": {
+          "2023-03-21": {
+            "sunrise": "2023-03-21 06:02:58.773632512+00:00",
+            "sunset": "2023-03-21 18:09:59.399182080+00:00",
+            "transit": "2023-03-21 12:06:24.495313408+00:00"
+          },
+          "2023-06-21": {
+            "sunrise": "2023-06-21 05:38:06.178276352+00:00",
+            "sunset": "2023-06-21 18:23:48.824372736+00:00",
+            "transit": "2023-06-21 12:00:57.488985344+00:00"
+          },
+          "2023-12-21": {
+            "sunrise": "2023-12-21 06:12:22.069484800+00:00",
+            "sunset": "2023-12-21 17:41:51.742966784+00:00",
+            "transit": "2023-12-21 11:57:06.966536960+00:00"
+          }
+        }
+      }
+    },
+    "dapaong_2005_2014": {
+      "sha256": "778684c2ca09bf77c1c8b821f453f76cafaf229a73489f5ec1fbfd2e4a8713e4",
+      "source_and_values_unchanged": true,
+      "energy_count": 8760,
+      "solar_count": 8760,
+      "first_source_label": "20120101:0000",
+      "last_source_label": "20131231:2300",
+      "first_energy_utc": "2023-01-01T00:00:00+00:00",
+      "last_energy_utc": "2023-12-31T23:00:00+00:00",
+      "first_solar_utc": "2023-01-01T00:07:16.680000+00:00",
+      "last_solar_utc": "2023-12-31T23:07:16.680000+00:00",
+      "offset_seconds": 436.68,
+      "all_offsets_preserved": true,
+      "diagnostics": {
+        "location": {
+          "latitude": 10.8595,
+          "longitude": 0.2043,
+          "elevation": 347.0,
+          "irradiance_time_offset": 0.1213
+        },
+        "meteo_data": {
+          "radiation_db": "PVGIS-SARAH3",
+          "meteo_db": "ERA5",
+          "year_min": 2005,
+          "year_max": 2014,
+          "use_horizon": true,
+          "horizon_db": "DEM-calculated"
+        },
+        "months_selected": [
+          {
+            "month": 1,
+            "year": 2012
+          },
+          {
+            "month": 2,
+            "year": 2012
+          },
+          {
+            "month": 3,
+            "year": 2014
+          },
+          {
+            "month": 4,
+            "year": 2014
+          },
+          {
+            "month": 5,
+            "year": 2007
+          },
+          {
+            "month": 6,
+            "year": 2008
+          },
+          {
+            "month": 7,
+            "year": 2013
+          },
+          {
+            "month": 8,
+            "year": 2010
+          },
+          {
+            "month": 9,
+            "year": 2008
+          },
+          {
+            "month": 10,
+            "year": 2014
+          },
+          {
+            "month": 11,
+            "year": 2005
+          },
+          {
+            "month": 12,
+            "year": 2013
+          }
+        ],
+        "count": 8760,
+        "duplicate_reference_timestamps": 0,
+        "reference_monotonic": true,
+        "complete_reference_8760": true,
+        "source_month_year_matches": true,
+        "source_years": [
+          2005,
+          2007,
+          2008,
+          2010,
+          2012,
+          2013,
+          2014
+        ],
+        "missing": {
+          "G(h)": 0,
+          "Gb(n)": 0,
+          "Gd(h)": 0,
+          "T2m": 0,
+          "WS10m": 0
+        },
+        "negative_radiation_or_wind": 0,
+        "temperature_range_c": [
+          16.99,
+          40.06
+        ],
+        "units": {
+          "T2m": {
+            "description": "2-m air temperature",
+            "units": "degree Celsius"
+          },
+          "RH": {
+            "description": "relative humidity",
+            "units": "%"
+          },
+          "G(h)": {
+            "description": "Global irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "Gb(n)": {
+            "description": "Beam/direct irradiance on a plane always normal to sun rays",
+            "units": "W/m2"
+          },
+          "Gd(h)": {
+            "description": "Diffuse irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "IR(h)": {
+            "description": "Surface infrared (thermal) irradiance on a horizontal plane",
+            "units": "W/m2"
+          },
+          "WS10m": {
+            "description": "10-m total wind speed",
+            "units": "m/s"
+          },
+          "WD10m": {
+            "description": "10-m wind direction (0 = N, 90 = E)",
+            "units": "degree"
+          },
+          "SP": {
+            "description": "Surface (air) pressure",
+            "units": "Pa"
+          }
+        },
+        "first_raw_timestamp": "20120101:0000",
+        "last_raw_timestamp": "20131231:2300",
+        "sum_hourly_sample_proxy_kwh_m2": {
+          "G(h)": 2193.582,
+          "Gb(n)": 1941.92078,
+          "Gd(h)": 836.799
+        },
+        "daily_sample_proxy_range_kwh_m2": {
+          "G(h)": [
+            1.18,
+            7.528
+          ],
+          "Gb(n)": [
+            0.0,
+            8.29612
+          ],
+          "Gd(h)": [
+            1.18,
+            3.399
+          ]
+        },
+        "geometry": {
+          "reference_no_offset": {
+            "offset_hours": 0.0,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 9.20142938302672,
+            "closure_abs_p95_w_m2": 15.718580558579372,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_provider_offset": {
+            "offset_hours": 0.1213,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.5737454097485046,
+            "closure_abs_p95_w_m2": 1.2643360845672589,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_half_hour": {
+            "offset_hours": 0.5,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 28.96789289784232,
+            "closure_abs_p95_w_m2": 48.53007412850383,
+            "night_positive_gt5_each_variable": {
+              "ghi": 12,
+              "dni": 0,
+              "dhi": 12
+            }
+          },
+          "source_provider_offset": {
+            "offset_hours": 0.1213,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.5539137065278842,
+            "closure_abs_p95_w_m2": 1.307428918503922,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          }
+        },
+        "reference_sunrise_sunset_utc": {
+          "2023-03-21": {
+            "sunrise": "2023-03-21 06:02:58.773632512+00:00",
+            "sunset": "2023-03-21 18:09:59.399182080+00:00",
+            "transit": "2023-03-21 12:06:24.495313408+00:00"
+          },
+          "2023-06-21": {
+            "sunrise": "2023-06-21 05:38:06.178276352+00:00",
+            "sunset": "2023-06-21 18:23:48.824372736+00:00",
+            "transit": "2023-06-21 12:00:57.488985344+00:00"
+          },
+          "2023-12-21": {
+            "sunrise": "2023-12-21 06:12:22.069484800+00:00",
+            "sunset": "2023-12-21 17:41:51.742966784+00:00",
+            "transit": "2023-12-21 11:57:06.966536960+00:00"
+          }
+        }
+      }
+    },
+    "dapaong_2014_2023": {
+      "sha256": "e34647afde3e66cc7e4f472cc990b09be6d28b8282d9a2ae4ac323c9d9286926",
+      "source_and_values_unchanged": true,
+      "energy_count": 8760,
+      "solar_count": 8760,
+      "first_source_label": "20180101:0000",
+      "last_source_label": "20171231:2300",
+      "first_energy_utc": "2023-01-01T00:00:00+00:00",
+      "last_energy_utc": "2023-12-31T23:00:00+00:00",
+      "first_solar_utc": "2023-01-01T00:07:16.680000+00:00",
+      "last_solar_utc": "2023-12-31T23:07:16.680000+00:00",
+      "offset_seconds": 436.68,
+      "all_offsets_preserved": true,
+      "diagnostics": {
+        "location": {
+          "latitude": 10.8595,
+          "longitude": 0.2043,
+          "elevation": 347.0,
+          "irradiance_time_offset": 0.1213
+        },
+        "meteo_data": {
+          "radiation_db": "PVGIS-SARAH3",
+          "meteo_db": "ERA5",
+          "year_min": 2014,
+          "year_max": 2023,
+          "use_horizon": true,
+          "horizon_db": "DEM-calculated"
+        },
+        "months_selected": [
+          {
+            "month": 1,
+            "year": 2018
+          },
+          {
+            "month": 2,
+            "year": 2023
+          },
+          {
+            "month": 3,
+            "year": 2014
+          },
+          {
+            "month": 4,
+            "year": 2023
+          },
+          {
+            "month": 5,
+            "year": 2020
+          },
+          {
+            "month": 6,
+            "year": 2019
+          },
+          {
+            "month": 7,
+            "year": 2015
+          },
+          {
+            "month": 8,
+            "year": 2017
+          },
+          {
+            "month": 9,
+            "year": 2018
+          },
+          {
+            "month": 10,
+            "year": 2014
+          },
+          {
+            "month": 11,
+            "year": 2017
+          },
+          {
+            "month": 12,
+            "year": 2017
+          }
+        ],
+        "count": 8760,
+        "duplicate_reference_timestamps": 0,
+        "reference_monotonic": true,
+        "complete_reference_8760": true,
+        "source_month_year_matches": true,
+        "source_years": [
+          2014,
+          2015,
+          2017,
+          2018,
+          2019,
+          2020,
+          2023
+        ],
+        "missing": {
+          "G(h)": 0,
+          "Gb(n)": 0,
+          "Gd(h)": 0,
+          "T2m": 0,
+          "WS10m": 0
+        },
+        "negative_radiation_or_wind": 0,
+        "temperature_range_c": [
+          16.3,
+          41.02
+        ],
+        "units": {
+          "T2m": {
+            "description": "2-m air temperature",
+            "units": "degree Celsius"
+          },
+          "RH": {
+            "description": "relative humidity",
+            "units": "%"
+          },
+          "G(h)": {
+            "description": "Global irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "Gb(n)": {
+            "description": "Beam/direct irradiance on a plane always normal to sun rays",
+            "units": "W/m2"
+          },
+          "Gd(h)": {
+            "description": "Diffuse irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "IR(h)": {
+            "description": "Surface infrared (thermal) irradiance on a horizontal plane",
+            "units": "W/m2"
+          },
+          "WS10m": {
+            "description": "10-m total wind speed",
+            "units": "m/s"
+          },
+          "WD10m": {
+            "description": "10-m wind direction (0 = N, 90 = E)",
+            "units": "degree"
+          },
+          "SP": {
+            "description": "Surface (air) pressure",
+            "units": "Pa"
+          }
+        },
+        "first_raw_timestamp": "20180101:0000",
+        "last_raw_timestamp": "20171231:2300",
+        "sum_hourly_sample_proxy_kwh_m2": {
+          "G(h)": 2222.595,
+          "Gb(n)": 1982.06059,
+          "Gd(h)": 827.346
+        },
+        "daily_sample_proxy_range_kwh_m2": {
+          "G(h)": [
+            2.028,
+            7.561
+          ],
+          "Gb(n)": [
+            0.50061,
+            8.30406
+          ],
+          "Gd(h)": [
+            1.32,
+            3.274
+          ]
+        },
+        "geometry": {
+          "reference_no_offset": {
+            "offset_hours": 0.0,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 9.347034450027008,
+            "closure_abs_p95_w_m2": 15.437044293635802,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_provider_offset": {
+            "offset_hours": 0.1213,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.5234759814014668,
+            "closure_abs_p95_w_m2": 1.1644842124210522,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_half_hour": {
+            "offset_hours": 0.5,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 29.33951255781324,
+            "closure_abs_p95_w_m2": 48.103077052181945,
+            "night_positive_gt5_each_variable": {
+              "ghi": 5,
+              "dni": 0,
+              "dhi": 5
+            }
+          },
+          "source_provider_offset": {
+            "offset_hours": 0.1213,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.5561111785883384,
+            "closure_abs_p95_w_m2": 1.253288481963954,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          }
+        },
+        "reference_sunrise_sunset_utc": {
+          "2023-03-21": {
+            "sunrise": "2023-03-21 06:02:58.773632512+00:00",
+            "sunset": "2023-03-21 18:09:59.399182080+00:00",
+            "transit": "2023-03-21 12:06:24.495313408+00:00"
+          },
+          "2023-06-21": {
+            "sunrise": "2023-06-21 05:38:06.178276352+00:00",
+            "sunset": "2023-06-21 18:23:48.824372736+00:00",
+            "transit": "2023-06-21 12:00:57.488985344+00:00"
+          },
+          "2023-12-21": {
+            "sunrise": "2023-12-21 06:12:22.069484800+00:00",
+            "sunset": "2023-12-21 17:41:51.742966784+00:00",
+            "transit": "2023-12-21 11:57:06.966536960+00:00"
+          }
+        }
+      }
+    },
+    "lome": {
+      "sha256": "88cfa6811348cfeffcc27cc89875262d32c093ee46cf79075c336668b82f17ca",
+      "source_and_values_unchanged": true,
+      "energy_count": 8760,
+      "solar_count": 8760,
+      "first_source_label": "20120101:0000",
+      "last_source_label": "20131231:2300",
+      "first_energy_utc": "2023-01-01T00:00:00+00:00",
+      "last_energy_utc": "2023-12-31T23:00:00+00:00",
+      "first_solar_utc": "2023-01-01T00:06:43.560000+00:00",
+      "last_solar_utc": "2023-12-31T23:06:43.560000+00:00",
+      "offset_seconds": 403.56,
+      "all_offsets_preserved": true,
+      "diagnostics": {
+        "location": {
+          "latitude": 6.13,
+          "longitude": 1.22,
+          "elevation": 8.0,
+          "irradiance_time_offset": 0.1121
+        },
+        "meteo_data": {
+          "radiation_db": "PVGIS-SARAH3",
+          "meteo_db": "ERA5",
+          "year_min": 2005,
+          "year_max": 2023,
+          "use_horizon": true,
+          "horizon_db": "DEM-calculated"
+        },
+        "months_selected": [
+          {
+            "month": 1,
+            "year": 2012
+          },
+          {
+            "month": 2,
+            "year": 2013
+          },
+          {
+            "month": 3,
+            "year": 2012
+          },
+          {
+            "month": 4,
+            "year": 2007
+          },
+          {
+            "month": 5,
+            "year": 2007
+          },
+          {
+            "month": 6,
+            "year": 2011
+          },
+          {
+            "month": 7,
+            "year": 2006
+          },
+          {
+            "month": 8,
+            "year": 2007
+          },
+          {
+            "month": 9,
+            "year": 2017
+          },
+          {
+            "month": 10,
+            "year": 2010
+          },
+          {
+            "month": 11,
+            "year": 2017
+          },
+          {
+            "month": 12,
+            "year": 2013
+          }
+        ],
+        "count": 8760,
+        "duplicate_reference_timestamps": 0,
+        "reference_monotonic": true,
+        "complete_reference_8760": true,
+        "source_month_year_matches": true,
+        "source_years": [
+          2006,
+          2007,
+          2010,
+          2011,
+          2012,
+          2013,
+          2017
+        ],
+        "missing": {
+          "G(h)": 0,
+          "Gb(n)": 0,
+          "Gd(h)": 0,
+          "T2m": 0,
+          "WS10m": 0
+        },
+        "negative_radiation_or_wind": 0,
+        "temperature_range_c": [
+          21.34,
+          32.77
+        ],
+        "units": {
+          "T2m": {
+            "description": "2-m air temperature",
+            "units": "degree Celsius"
+          },
+          "RH": {
+            "description": "relative humidity",
+            "units": "%"
+          },
+          "G(h)": {
+            "description": "Global irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "Gb(n)": {
+            "description": "Beam/direct irradiance on a plane always normal to sun rays",
+            "units": "W/m2"
+          },
+          "Gd(h)": {
+            "description": "Diffuse irradiance on the horizontal plane",
+            "units": "W/m2"
+          },
+          "IR(h)": {
+            "description": "Surface infrared (thermal) irradiance on a horizontal plane",
+            "units": "W/m2"
+          },
+          "WS10m": {
+            "description": "10-m total wind speed",
+            "units": "m/s"
+          },
+          "WD10m": {
+            "description": "10-m wind direction (0 = N, 90 = E)",
+            "units": "degree"
+          },
+          "SP": {
+            "description": "Surface (air) pressure",
+            "units": "Pa"
+          }
+        },
+        "first_raw_timestamp": "20120101:0000",
+        "last_raw_timestamp": "20131231:2300",
+        "sum_hourly_sample_proxy_kwh_m2": {
+          "G(h)": 2097.664,
+          "Gb(n)": 1755.6973799999998,
+          "Gd(h)": 823.068
+        },
+        "daily_sample_proxy_range_kwh_m2": {
+          "G(h)": [
+            0.962,
+            7.284
+          ],
+          "Gb(n)": [
+            0.01877,
+            8.02179
+          ],
+          "Gd(h)": [
+            0.957,
+            3.414
+          ]
+        },
+        "geometry": {
+          "reference_no_offset": {
+            "offset_hours": 0.0,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 7.897637283260929,
+            "closure_abs_p95_w_m2": 14.148911685401696,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_provider_offset": {
+            "offset_hours": 0.1121,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.46991714282379665,
+            "closure_abs_p95_w_m2": 1.1118856041461185,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "reference_half_hour": {
+            "offset_hours": 0.5,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 27.326134694067967,
+            "closure_abs_p95_w_m2": 48.06096373901368,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          },
+          "source_provider_offset": {
+            "offset_hours": 0.1121,
+            "daytime_tested": 3902,
+            "closure_rmse_w_m2": 0.45577594878359656,
+            "closure_abs_p95_w_m2": 1.0606606544132346,
+            "night_positive_gt5_each_variable": {
+              "ghi": 0,
+              "dni": 0,
+              "dhi": 0
+            }
+          }
+        },
+        "reference_sunrise_sunset_utc": {
+          "2023-03-21": {
+            "sunrise": "2023-03-21 05:59:00.464027904+00:00",
+            "sunset": "2023-03-21 18:05:46.227481344+00:00",
+            "transit": "2023-03-21 12:02:20.777331712+00:00"
+          },
+          "2023-06-21": {
+            "sunrise": "2023-06-21 05:42:30.233122048+00:00",
+            "sunset": "2023-06-21 18:11:17.148443392+00:00",
+            "transit": "2023-06-21 11:56:53.683871232+00:00"
+          },
+          "2023-12-21": {
+            "sunrise": "2023-12-21 05:59:56.834358784+00:00",
+            "sunset": "2023-12-21 17:46:09.329841920+00:00",
+            "transit": "2023-12-21 11:53:03.114576896+00:00"
+          }
+        }
+      }
+    }
+  },
+  "requests": [
+    {
+      "name": "dapaong",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/tmy?lat=10.8595&lon=0.2043&outputformat=json",
+      "retrieved_utc": "2026-12-04T08:40:27.467762+00:00",
+      "sha256": "c9e8ea3e6e3403e897e4e6fca5bf9e9316da13ee2fc8ec0e09338ff2e2331487",
+      "same_as_previous_campaign": true
+    },
+    {
+      "name": "lome",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/tmy?lat=6.1300&lon=1.2200&outputformat=json",
+      "retrieved_utc": "2026-12-04T08:40:28.835856+00:00",
+      "sha256": "88cfa6811348cfeffcc27cc89875262d32c093ee46cf79075c336668b82f17ca",
+      "same_as_previous_campaign": true
+    },
+    {
+      "name": "cotonou",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/tmy?lat=6.3654&lon=2.4183&outputformat=json",
+      "retrieved_utc": "2026-12-04T08:40:30.213070+00:00",
+      "sha256": "bb4f35dd14f8e19dfde63e8d2da35445ce9bcf735c9becaf8a8d42e1057cce32",
+      "same_as_previous_campaign": true
+    },
+    {
+      "name": "abidjan",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/tmy?lat=5.3600&lon=-4.0083&outputformat=json",
+      "retrieved_utc": "2026-12-04T08:40:31.412216+00:00",
+      "sha256": "30a696ca173be336f3541f12e2de16cc1f16ae1d3d7c471908fe1bcd8613bb83",
+      "same_as_previous_campaign": true
+    },
+    {
+      "name": "dapaong_2005_2014",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/tmy?lat=10.8595&lon=0.2043&outputformat=json&startyear=2005&endyear=2014",
+      "retrieved_utc": "2026-12-04T08:40:32.520757+00:00",
+      "sha256": "778684c2ca09bf77c1c8b821f453f76cafaf229a73489f5ec1fbfd2e4a8713e4",
+      "same_as_previous_campaign": true
+    },
+    {
+      "name": "dapaong_2014_2023",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/tmy?lat=10.8595&lon=0.2043&outputformat=json&startyear=2014&endyear=2023",
+      "retrieved_utc": "2026-12-04T08:40:33.675821+00:00",
+      "sha256": "e34647afde3e66cc7e4f472cc990b09be6d28b8282d9a2ae4ac323c9d9286926",
+      "same_as_previous_campaign": true
+    }
+  ],
+  "test_results": {
+    "python_suite_passed": 280,
+    "new_candidate_python_cases": 22,
+    "typescript_targeted_passed": 62
+  }
+}
