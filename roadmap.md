@@ -1,5 +1,11 @@
 # Feuille de route
 
+## PROMPT 27 — fiabilisation géographique
+- [x] Auditer recherche, fournisseurs, dossiers, sites, météo, coordonnées et politiques actives avant modification.
+- [ ] Distinguer acquisition et confirmation ; carte déplaçable, GPS facultatif, précision explicite et versions sans modifier les anciens dossiers.
+- [ ] Tester les règles et le parcours connecté ; rédiger GEOLOCALISATION_SITES_ETUDES.md.
+- [ ] Isolation réelle A/B : deux comptes QA non administrateurs à désigner et autoriser ; aucune permission modifiée.
+
 ## Tests isolés PVGIS autorisés par Joël — 04/12/2026
 - [x] Construire une méthode candidate hors application séparant intervalles énergétiques UTC et instants solaires ; valeurs et provenance conservées sur six réponses publiques identiques à la campagne précédente.
 - [x] Tester offsets, bords annuels, météo non solaire, géométrie synthétique et régressions PV/batterie sans raccorder de données PVGIS aux moteurs ; 280 Python et 62 TS ciblés réussis.

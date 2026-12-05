@@ -3,6 +3,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import { analyzeHourly, annualSum, markHomonyms, parsePvgisTmy, pvReadiness, type PlaceResult } from "@/features/site-reference/site-reference";
 import { WEATHER_METRICS, WEATHER_LABELS, parseNasaWeather, weatherIssues, type WeatherSample } from "@/features/weather/weather-model";
 import { parseGeocoding } from "./providers/geocoding.server";
+import { readPosition, positionWarnings } from "@/features/site-reference/site-position";
 
 export type UserDb = SupabaseClient<Database>;
 export async function localPlaces(db: UserDb, query: string, countryCode: string) {
@@ -69,7 +70,15 @@ export async function readDossier(db: UserDb, ownerId: string, id: string) {
   let weatherStatus: string | null = null;
   if (dossier.weather_dataset_id) { const r = await db.from("site_weather_datasets").select("status").eq("id", dossier.weather_dataset_id).maybeSingle(); weatherStatus = r.data?.status ?? null; }
   const pvgis = sources.find((s) => s.provider === "pvgis");
-  return { dossier: { ...dossier, geography: dossier.geography as unknown as PlaceResult & { originalLatitude: number; originalLongitude: number; correctionNote: string; positionConfirmed: boolean } }, sources, weatherStatus,
+  const geography = dossier.geography as unknown as PlaceResult & { originalLatitude: number; originalLongitude: number; correctionNote: string; positionConfirmed: boolean; rootDossierId?: string | null; parentDossierId?: string | null; revision?: number };
+  const rootId = geography.rootDossierId ?? dossier.id;
+  const [root, revisions] = await Promise.all([
+    db.from("site_reference_dossiers").select("id,name,geography,created_at").eq("owner_id", ownerId).eq("id", rootId).maybeSingle(),
+    db.from("site_reference_dossiers").select("id,name,geography,created_at").eq("owner_id", ownerId).contains("geography", { rootDossierId: rootId }).order("created_at", { ascending: false }).limit(100),
+  ]);
+  if (root.error || revisions.error) throw new Error("Historique géographique inaccessible.");
+  const position = readPosition(dossier.geography);
+  return { dossier: { ...dossier, geography }, sources, weatherStatus, position, positionWarnings: positionWarnings(position), history: [...(revisions.data ?? []), ...(root.data ? [root.data] : [])].map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at, position: readPosition(r.geography) })),
     readiness: pvReadiness({ calendar: pvgis?.summary?.calendar ?? null, siteSaved: !!dossier.site_id, weatherValidated: weatherStatus === "validated" }) };
 }
 
@@ -77,12 +86,15 @@ export async function readDossier(db: UserDb, ownerId: string, id: string) {
 export async function referenceWeather(db: UserDb, ownerId: string, dossierId: string) {
   const { data: d, error } = await db.from("site_reference_dossiers").select("*").eq("id", dossierId).eq("owner_id", ownerId).maybeSingle();
   if (error || !d?.pvgis_request_id) throw new Error("Dossier ou source PVGIS inaccessible.");
-  const { data: raw, error: re } = await db.from("provider_requests").select("payload,request_url,retrieved_at").eq("id", d.pvgis_request_id).eq("owner_id", ownerId).eq("status", "ok").maybeSingle();
+  const position = readPosition(d.geography);
+  if (position && !position.confirmed) throw new Error("Confirmez l’emplacement dans une nouvelle version avant de préparer la météo.");
+  const { data: raw, error: re } = await db.from("provider_requests").select("payload,request_url,retrieved_at,params").eq("id", d.pvgis_request_id).eq("owner_id", ownerId).eq("status", "ok").maybeSingle();
   if (re || !raw) throw new Error("Source PVGIS non disponible.");
   const tmy = parsePvgisTmy(raw.payload); const issues = weatherIssues(tmy.rows);
   if (issues.missing || issues.gaps || issues.errors.length) throw new Error("La fiche météo ne peut pas être préparée : données manquantes ou invalides.");
   return { dossier: d, samples: tmy.rows.map(({ raw_time: _raw, ...r }) => r), elevation: tmy.elevation,
     provenance: { method: "PVGIS TMY · libellé de référence non bissextile 2023", request_url: raw.request_url, retrieved_at: raw.retrieved_at, provider_request_id: d.pvgis_request_id,
+      site_position_snapshot: position, geographic_warnings: positionWarnings(position), provider_request_parameters: raw.params,
       original_timestamps: tmy.rows.map((r) => r.raw_time), months_selected: tmy.monthsSelected, reference_year: 2023, irradiance_time_offset_hours: tmy.irradianceTimeOffset,
       pv_integration_status: "pending_scientific_timing_validation", limitations: "Données modélisées, pas de mesures sur le site. Année type construite à partir de mois de différentes années. Aucun décalage d’irradiance appliqué. La convention temporelle PVGIS/PVWatts doit être validée avant raccordement au calcul réel." } as unknown as Json };
 }

@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { dossierInput, searchPlaceSchema } from "@/features/site-reference/contracts";
 import type { Json } from "@/integrations/supabase/types";
+import { buildPosition } from "@/features/site-reference/site-position";
+import { pointSchema } from "@/features/site-reference/contracts";
 
 export const listSiteDossiers = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const r = await context.supabase.from("site_reference_dossiers").select("id,name,geography,created_at,weather_dataset_id").eq("owner_id", context.userId).order("created_at", { ascending: false }).limit(30);
@@ -22,9 +24,15 @@ export const searchSitePlaces = createServerFn({ method: "POST" }).middleware([r
 export const createSiteDossier = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => dossierInput.parse(i)).handler(async ({ data, context }) => {
   const { assertCanRun } = await import("./engine-access.server"); await assertCanRun(context.supabase, context.userId);
   if (data.nasaYear !== null && Date.UTC(data.nasaYear + 1, 0, 1) > Date.now()) throw new Error("NASA : choisir une année entièrement passée.");
-  const { resolvePlace } = await import("./site-reference.server"); const selected = await resolvePlace(context.supabase, context.userId, data.key, data.geocodingRequestId);
+  const { resolvePlace, readDossier } = await import("./site-reference.server");
+  const parent = data.parentDossierId ? (await readDossier(context.supabase, context.userId, data.parentDossierId)).dossier : null;
+  const selected = parent ? { ...parent.geography, ...pointSchema.parse({ latitude: parent.geography.originalLatitude, longitude: parent.geography.originalLongitude }) } : await resolvePlace(context.supabase, context.userId, data.key, data.geocodingRequestId);
+  const position = buildPosition(selected, data, context.userId, new Date().toISOString());
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const geography = { ...selected, latitude: data.latitude, longitude: data.longitude, originalLatitude: selected.latitude, originalLongitude: selected.longitude, correctionNote: data.correctionNote, positionConfirmed: true, confirmedBy: context.userId, confirmedAt: new Date().toISOString() };
+  const geography = { key: selected.key, name: selected.name, country: selected.country, region: selected.region, localityId: selected.localityId, precision: selected.precision, source: selected.source, homonym: selected.homonym,
+    latitude: position.latitude, longitude: position.longitude, originalLatitude: selected.latitude, originalLongitude: selected.longitude, correctionNote: data.correctionNote,
+    positionConfirmed: position.confirmed, confirmedBy: position.confirmedBy, confirmedAt: position.confirmedAt, position,
+    parentDossierId: parent?.id ?? null, rootDossierId: parent ? parent.geography.rootDossierId ?? parent.id : null, revision: parent ? (parent.geography.revision ?? 1) + 1 : 1 };
   const { data: d, error } = await supabaseAdmin.from("site_reference_dossiers").insert({ owner_id: context.userId, name: data.name, geography: geography as unknown as Json }).select("id").single();
   if (error || !d) throw new Error("Le dossier de site n’a pas pu être créé.");
   const warnings: string[] = [];
@@ -33,7 +41,7 @@ export const createSiteDossier = createServerFn({ method: "POST" }).middleware([
     try { const r = await run(); const saved = await supabaseAdmin.from("site_reference_dossiers").update(provider === "pvgis" ? { pvgis_request_id: r.id } : { nasa_request_id: r.id }).eq("id", d.id).eq("owner_id", context.userId).select("id").single(); if (saved.error) throw new Error("Source reçue mais référence non sauvegardée."); }
     catch (e) { warnings.push(`${provider.toUpperCase()} : ${e instanceof Error ? e.message : "Source indisponible."}`); }
   };
-  await Promise.all([saveReference("pvgis", () => retrievePvgis(supabaseAdmin, context.userId, data.latitude, data.longitude)), ...(data.nasaYear !== null ? [saveReference("nasa", () => retrieveNasa(supabaseAdmin, context.userId, data.latitude, data.longitude, `${data.nasaYear}-01-01`, `${data.nasaYear}-12-31`))] : [])]);
+  if (data.retrieveSources) await Promise.all([saveReference("pvgis", () => retrievePvgis(supabaseAdmin, context.userId, data.latitude, data.longitude)), ...(data.nasaYear !== null ? [saveReference("nasa", () => retrieveNasa(supabaseAdmin, context.userId, data.latitude, data.longitude, `${data.nasaYear}-01-01`, `${data.nasaYear}-12-31`))] : [])]);
   const warningSave = await supabaseAdmin.from("site_reference_dossiers").update({ retrieval_warnings: warnings }).eq("id", d.id).eq("owner_id", context.userId).select("id").single();
   if (warningSave.error) throw new Error("Dossier créé, mais les alertes n’ont pas pu être conservées.");
   return { id: d.id, warnings };
