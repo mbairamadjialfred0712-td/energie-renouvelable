@@ -19,7 +19,14 @@ export const positionSchema = z.object({
   accuracyBasis: z.enum(["unknown", "device_reported_unverified"]), deviceTimestamp: z.string().datetime().nullable(),
   selectedAt: z.string().datetime(), selectedBy: z.string().uuid(), confirmedAt: z.string().datetime().nullable(), confirmedBy: z.string().uuid().nullable(),
   confirmed: z.boolean(), note: z.string().min(3),
-}).strict();
+}).strict().superRefine((v, ctx) => {
+  if (!positionEvidenceSchema.safeParse({ acquisition: v.acquisition, accuracyM: v.accuracyM, deviceTimestamp: v.deviceTimestamp }).success)
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Preuve d’acquisition incohérente." });
+  if ((v.acquisition === "gps") !== (v.accuracyBasis === "device_reported_unverified"))
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Origine de précision incohérente." });
+  if (v.confirmed ? !v.confirmedAt || v.confirmedBy !== v.selectedBy : v.confirmedAt !== null || v.confirmedBy !== null)
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Confirmation incohérente." });
+});
 export type SitePosition = z.infer<typeof positionSchema>;
 export const ACQUISITION_LABELS = { place_reference: "Position de recherche approximative", map_selected: "Position sélectionnée sur la carte", manual: "Coordonnées saisies manuellement", gps: "Position GPS déclarée par l’appareil" };
 
