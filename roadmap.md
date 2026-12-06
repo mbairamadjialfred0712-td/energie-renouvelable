@@ -2,9 +2,9 @@
 
 ## PROMPT 27 — fiabilisation géographique
 - [x] Auditer recherche, fournisseurs, dossiers, sites, météo, coordonnées et politiques actives avant modification.
-- [ ] Distinguer acquisition et confirmation ; carte déplaçable, GPS facultatif, précision explicite et versions sans modifier les anciens dossiers.
+- [x] Distinguer acquisition et confirmation ; carte déplaçable, GPS facultatif, précision explicite et versions sans modifier les anciens dossiers.
 - [ ] Tester les règles et le parcours connecté ; rédiger GEOLOCALISATION_SITES_ETUDES.md.
-- [ ] Isolation réelle A/B : Alfred autorisé le 06/12, rôle lecture seule ; Joël autorise ensuite un compte de test temporaire comme second compte. Vérifier les refus croisés et préciser les limites ; aucune permission existante modifiée.
+- [ ] Recette d’enregistrement/relecture et isolation A/B complète bloquées : Joël confirme la lecture seule pour le compte temporaire le 06/12 ; refus d’accès au dossier de Joël vérifié sous Alfred et sous le compte temporaire, pas de jeux privés A/B créés ni de droit modifié.
 
 ## Tests isolés PVGIS autorisés par Joël — 04/12/2026
 - [x] Construire une méthode candidate hors application séparant intervalles énergétiques UTC et instants solaires ; valeurs et provenance conservées sur six réponses publiques identiques à la campagne précédente.
