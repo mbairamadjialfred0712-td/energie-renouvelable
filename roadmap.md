@@ -3,7 +3,7 @@
 ## PROMPT 27 — fiabilisation géographique
 - [x] Auditer recherche, fournisseurs, dossiers, sites, météo, coordonnées et politiques actives avant modification.
 - [x] Distinguer acquisition et confirmation ; carte déplaçable, GPS facultatif, précision explicite et versions sans modifier les anciens dossiers.
-- [ ] Tester les règles et le parcours connecté ; rédiger GEOLOCALISATION_SITES_ETUDES.md.
+- [x] Tests règles (45 TS) et parcours lecture seule ; GEOLOCALISATION_SITES_ETUDES.md rédigé.
 - [ ] Recette d’enregistrement/relecture et isolation A/B complète bloquées : Joël confirme la lecture seule pour le compte temporaire le 06/12 ; refus d’accès au dossier de Joël vérifié sous Alfred et sous le compte temporaire, pas de jeux privés A/B créés ni de droit modifié.
 
 ## Tests isolés PVGIS autorisés par Joël — 04/12/2026
