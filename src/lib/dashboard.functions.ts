@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { summarizeDemands } from "@/features/dashboard/demand-summary";
+import { summarizeStudyPipeline } from "@/features/dashboard/study-pipeline";
 
 const countTable = async (client: any, table: string) => {
   const { count, error } = await client.from(table).select("id", { count: "exact", head: true });
@@ -23,6 +24,13 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
       sb.from("localities").select("id, name, latitude, longitude, population").not("latitude", "is", null).not("longitude", "is", null).limit(2000),
       sb.from("study_sites").select("id, name, latitude, longitude, site_type").not("latitude", "is", null).not("longitude", "is", null),
     ]);
+    const [dosR, wR, simR] = await Promise.all([
+      sb.from("site_reference_dossiers").select("id, name, geography, created_at, weather_dataset_id, pvgis_request_id, nasa_request_id").eq("owner_id", context.userId).order("created_at", { ascending: false }).limit(500),
+      sb.from("site_weather_datasets").select("id, name, source, status, created_at").order("created_at", { ascending: false }).limit(500),
+      sb.from("simulations").select("id, name, status, engine_version, updated_at").order("updated_at", { ascending: false }).limit(500),
+    ]);
+    if (dosR.error || wR.error || simR.error) throw new Error("Dossiers, fiches météo ou simulations indisponibles.");
+    const pipeline = summarizeStudyPipeline(dosR.data ?? [], wR.data ?? [], simR.data ?? []);
     const resourcesByType: Record<string, number> = { solar: 0, wind: 0, biomass: 0, waste: 0 };
     const resourcesValidated = (res ?? []).filter((r: any) => r.validation_status === "validated").length;
     for (const r of res ?? []) resourcesByType[r.resource_type] = (resourcesByType[r.resource_type] ?? 0) + 1;
@@ -51,6 +59,7 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
     const population = (locs ?? []).reduce((sum: number, l: any) => sum + (l.population ? Number(l.population) : 0), 0);
 
     return {
+      pipeline,
       localities, simulations, projects, scenarios, resources, countries, sites, regions, departments,
       resourcesByType, resourcesValidated, solar, localitiesWithResources, biomassReferences: biomassReferences ?? 0, resourcePoints,
       demands: (dem ?? []).length, demandBySector, demandByStatus,
