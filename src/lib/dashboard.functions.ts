@@ -25,23 +25,29 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
       sb.from("study_sites").select("id, name, latitude, longitude, site_type").not("latitude", "is", null).not("longitude", "is", null),
     ]);
     // Paginated reads avoid silently capping the new status counters.
-    const readRows = async (table: string, columns: string, order: string, owner?: string) => {
+    const readRows = async (table: string, columns: string, order: string, owner?: string, mapRow: (row: any) => any = (row) => row) => {
       const rows: any[] = [];
       for (let offset = 0; ; offset += 500) {
         let query = sb.from(table).select(columns).order(order, { ascending: false }).order("id").range(offset, offset + 499);
         if (owner) query = query.eq("owner_id", owner);
         const { data, error } = await query;
         if (error) throw new Error("Dossiers, fiches météo ou simulations indisponibles.");
-        rows.push(...(data ?? []));
+        rows.push(...(data ?? []).map(mapRow));
         if (!data || data.length < 500) return rows;
       }
     };
-    const [dossierRows, weatherRows, simulationRows] = await Promise.all([
-      readRows("site_reference_dossiers", "id, name, geography, created_at, weather_dataset_id, pvgis_request_id, nasa_request_id", "created_at", context.userId),
-      readRows("site_weather_datasets", "id, name, source, status, created_at", "created_at"),
-      readRows("simulations", "id, name, status, engine_version, updated_at", "updated_at"),
+    const [dossierRows, weatherRows, simulationRows, projectRows, reportRows, requestRows] = await Promise.all([
+      readRows("site_reference_dossiers", "id,name,geography,site_id,created_at,weather_dataset_id,pvgis_request_id,nasa_request_id", "created_at", context.userId),
+      readRows("site_weather_datasets", "id,name,source,status,created_at,site_id,locality_id,period_start,period_end,samples,method:provenance->>method,retrievedAt:provenance->>retrieved_at,study_sites(name)", "created_at", undefined, (w) => {
+        const { samples, study_sites, ...summary } = w;
+        return { ...summary, hours: Array.isArray(samples) ? samples.length : null, siteName: study_sites?.name ?? null };
+      }),
+      readRows("simulations", "id,name,status,engine_version,updated_at,created_at,project_id", "updated_at"),
+      readRows("projects", "id,name,status,locality_id,created_at,updated_at,localities(latitude,longitude)", "updated_at"),
+      readRows("reports", "id,title,project_id,generated_at,generated_file_path,created_at", "created_at"),
+      readRows("provider_requests", "id,provider,status,retrieved_at", "retrieved_at", context.userId),
     ]);
-    const pipeline = summarizeStudyPipeline(dossierRows, weatherRows, simulationRows);
+    const pipeline = summarizeStudyPipeline(dossierRows, weatherRows, simulationRows, projectRows, reportRows, requestRows);
     const resourcesByType: Record<string, number> = { solar: 0, wind: 0, biomass: 0, waste: 0 };
     const resourcesValidated = (res ?? []).filter((r: any) => r.validation_status === "validated").length;
     for (const r of res ?? []) resourcesByType[r.resource_type] = (resourcesByType[r.resource_type] ?? 0) + 1;
