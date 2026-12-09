@@ -1,4 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { StudyOverview } from "@/features/dashboard/study-overview";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardSummary } from "@/lib/dashboard.functions";
 import { WorkspacePage } from "@/components/app/page";
@@ -19,14 +23,22 @@ export function Stat({ label, value, hint }: { label: string; value: string | nu
 }
 
 function Dashboard() {
+  const [placeQuery, setPlaceQuery] = useState("");
+  const navigate = useNavigate();
   const { data: d, isLoading, error } = useQuery({ queryKey: ["dashboard-summary"], queryFn: () => getDashboardSummary() });
-  const v = (n: number | undefined) => (isLoading ? "…" : fmt(n ?? 0));
+  const v = (n: number | undefined) => (isLoading ? "…" : error ? "—" : fmt(n ?? 0));
   const points: MapPoint[] = [
     ...(d?.localityPoints ?? []).map((p) => ({ ...p, kind: "locality" as const })),
     ...(d?.sitePoints ?? []).map((p) => ({ ...p, kind: "site" as const, detail: p.site_type })),
   ];
   return (
     <WorkspacePage eyebrow="Vue d’ensemble" title="Tableau de bord énergétique" description="Indicateurs comptés uniquement à partir des données enregistrées. Aucune valeur n’est estimée." action={<Button asChild><Link to="/projects/new">Nouveau projet</Link></Button>}>
+      <form className="mb-8 flex flex-col gap-3 border-b border-border pb-6 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (placeQuery.trim().length >= 2) void navigate({ to: "/geography/reference", search: { query: placeQuery.trim(), launch: true } }); }}>
+        <div className="flex-1"><label htmlFor="dashboard-place" className="mb-2 block text-sm font-semibold">Rechercher un lieu</label><Input id="dashboard-place" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} placeholder="Ville, localité ou pays…" /></div>
+        <Button className="sm:self-end" type="submit" disabled={placeQuery.trim().length < 2}><Search />Rechercher</Button>
+      </form>
+      {isLoading && <p className="mb-6 text-sm text-muted-foreground" role="status">Chargement des dossiers, fiches météo et simulations…</p>}
+      {d && <StudyOverview data={d.pipeline} />}
       {error && <p className="mb-4 text-sm text-destructive">Les indicateurs n’ont pas pu être chargés.</p>}
       <h2 className="mb-3 font-semibold">Territoires</h2>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
@@ -74,7 +86,7 @@ function Dashboard() {
           <ul className="mt-4 space-y-2 text-sm">
             {Object.entries(d?.projectsByStatus ?? {}).map(([s, n]) => <li key={s} className="flex justify-between border-b border-border pb-2"><span>{STATUS[s] ?? s}</span><span className="tabular-nums">{n}</span></li>)}
           </ul>
-          {(d?.recentProjects ?? []).length > 0 && <div className="mt-4 space-y-1 text-sm">{d!.recentProjects.map((p: any) => <Link key={p.id} to="/projects/$id" params={{ id: p.id }} className="block truncate text-primary hover:underline">{p.name}</Link>)}</div>}
+          {d && d.recentProjects.length > 0 && <div className="mt-4 space-y-1 text-sm">{d.recentProjects.map((p: any) => <Link key={p.id} to="/projects/$id" params={{ id: p.id }} className="block truncate text-primary hover:underline">{p.name}</Link>)}</div>}
         </section>
       </div>
 

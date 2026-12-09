@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState, useEffect, useRef } from "react";
+import { Link, useNavigate, getRouteApi } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { AlertTriangle, ArrowRight, CheckCircle2, CloudSun, Database, MapPin, Search, Sun } from "lucide-react";
@@ -25,9 +25,11 @@ const inputClass = "h-10 w-full rounded-md border border-input bg-background px-
 const numberText = (n: number | null, digits = 2) => n === null ? "—" : n.toLocaleString("fr-FR", { maximumFractionDigits: digits });
 
 export function ReferenceSearch() {
+  const initial = getRouteApi("/_authenticated/geography/reference/").useSearch();
+  const launched = useRef(false);
   const { data: dossiers } = useSuspenseQuery(dossiersOptions); const { data: access } = useSuspenseQuery(referenceAccess);
   const search = useServerFn(searchSitePlaces); const create = useServerFn(createSiteDossier); const navigate = useNavigate(); const qc = useQueryClient();
-  const [query, setQuery] = useState(""); const [countryCode, setCountry] = useState("TG"); const [external, setExternal] = useState(true);
+  const [query, setQuery] = useState(initial.query ?? ""); const [countryCode, setCountry] = useState(initial.launch ? "" : "TG"); const [external, setExternal] = useState(true);
   const [results, setResults] = useState<PlaceResult[]>([]); const [requestId, setRequestId] = useState<string | null>(null); const [selected, setSelected] = useState<PlaceResult | null>(null);
   const [draft, setDraft] = useState<PositionDraft | null>(null); const [name, setName] = useState(""); const [retrieveSources, setRetrieveSources] = useState(true);
   const [withNasa, setWithNasa] = useState(false); const [year, setYear] = useState(String(new Date().getUTCFullYear() - 1));
@@ -37,6 +39,11 @@ export function ReferenceSearch() {
     try { const r = await search({ data: { query, countryCode, external: external && access.canWrite } }); setResults(r.places); setRequestId(r.requestId); setError(r.warning ?? ""); setCached(r.cached); setSearched(true); }
     catch (e) { setError(e instanceof Error ? e.message : "Recherche indisponible."); } finally { setBusy(false); }
   }
+  useEffect(() => {
+    if (!initial.launch || launched.current || query.trim().length < 2) return;
+    launched.current = true;
+    void runSearch();
+  }, [initial.launch, query, runSearch]);
   const select = (place: PlaceResult) => { setSelected(place); setDraft(referenceDraft(place.latitude, place.longitude)); setName(place.name); setError(""); };
   async function save() {
     setBusy(true); setError("");
