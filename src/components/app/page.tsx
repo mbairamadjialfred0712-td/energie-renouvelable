@@ -3,7 +3,7 @@ import { AlertCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function PageHeader({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
-  return <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-b border-border bg-background px-5 py-6 sm:px-8 lg:px-10">
+  return <header className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto] border-b border-border bg-background px-5 py-6 sm:px-8 lg:px-10">
     <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{eyebrow}</p><h1 className="mt-2 break-words text-2xl font-semibold text-foreground sm:text-3xl">{title}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{description}</p></div>{action}
   </header>;
 }

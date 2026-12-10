@@ -23,4 +23,14 @@ describe("summarizeStudyPipeline", () => {
     expect(r.weatherByStatus).toEqual({ unverified: 1 });
     expect(r.simulationsByStatus).toEqual({ failed: 1, completed: 1 });
   });
+  it("tracks project milestones without counting weather as simulations or forms as reports", () => {
+    const r = summarizeStudyPipeline([], [{ id: "w", name: "W", source: "PVGIS", status: "unverified", created_at: "2026-12-02T00:00:00Z", locality_id: "l" }],
+      [{ id: "s", name: "S", status: "completed", engine_version: null, updated_at: "2026-12-03T00:00:00Z", project_id: "p" }],
+      [{ id: "p", name: "P", status: "draft", locality_id: "l", created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z", localities: { latitude: 6, longitude: 1 } }],
+      [{ id: "r", title: "Brouillon", project_id: "p", generated_at: null, generated_file_path: null }]);
+    expect(r.executedSimulations).toBe(1);
+    expect(r.pendingWeather).toBe(1);
+    expect(r.recentProjects[0]).toMatchObject({ geography: true, weather: 1, completed: 1, reports: 0 });
+    expect(r.activity.map((a) => a.kind)).toEqual(["simulation", "weather", "project"]);
+  });
 });

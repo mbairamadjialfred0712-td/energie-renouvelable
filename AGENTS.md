@@ -47,4 +47,4 @@
 - Keep optimization V1 as server-side exhaustive selection of stored battery candidates with identical PV/demand and explicit initial/terminal policies; persist complete run snapshots in a single simulations INSERT, not editable scenario output or a second physical engine.
 - Population imports from the World Bank run server-side (weekly schedule + admin button) and write only empty or World Bank-sourced country values, logging every decision per run; values from other sources are never overwritten.
 
-- Dashboard study summaries use authenticated reads and the versioned position parser; keep weather validation, dossier provenance links and simulation statuses distinct so inventory never implies scientific readiness.
+- Dashboard study summaries use authenticated reads and the versioned position parser; keep weather validation, dossier provenance links and simulation statuses distinct, count reports only when generation evidence exists, and reconstruct activity from recorded dates so inventory never implies scientific readiness.

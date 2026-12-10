@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { StudyOverview } from "@/features/dashboard/study-overview";
+import { StudyOverview, StudyIndicators } from "@/features/dashboard/study-overview";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardSummary } from "@/lib/dashboard.functions";
 import { WorkspacePage } from "@/components/app/page";
@@ -32,15 +32,15 @@ function Dashboard() {
     ...(d?.sitePoints ?? []).map((p) => ({ ...p, kind: "site" as const, detail: p.site_type })),
   ];
   return (
-    <WorkspacePage eyebrow="Vue d’ensemble" title="Tableau de bord énergétique" description="Indicateurs comptés uniquement à partir des données enregistrées. Aucune valeur n’est estimée." action={<Button asChild><Link to="/projects/new">Nouveau projet</Link></Button>}>
-      <form className="mb-8 flex flex-col gap-3 border-b border-border pb-6 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (placeQuery.trim().length >= 2) void navigate({ to: "/geography/reference", search: { query: placeQuery.trim(), launch: true } }); }}>
+    <WorkspacePage eyebrow="Vue d’ensemble" title="Centre de pilotage énergétique" description="Suivez vos sites, vos ressources et vos études énergétiques." action={<div className="flex flex-wrap justify-end gap-2"><Button asChild variant="outline"><Link to="/projects">Mes projets</Link></Button><Button asChild><Link to="/geography/reference">Nouvelle étude</Link></Button></div>}>
+      <form className="mb-8 flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-5 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (placeQuery.trim().length >= 2) void navigate({ to: "/geography/reference", search: { query: placeQuery.trim(), launch: true } }); }}>
         <div className="flex-1"><label htmlFor="dashboard-place" className="mb-2 block text-sm font-semibold">Rechercher un lieu</label><Input id="dashboard-place" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} placeholder="Ville, localité ou pays…" /></div>
         <Button className="sm:self-end" type="submit" disabled={placeQuery.trim().length < 2}><Search />Rechercher</Button>
       </form>
       {isLoading && <p className="mb-6 text-sm text-muted-foreground" role="status">Chargement des dossiers, fiches météo et simulations…</p>}
-      {d && <StudyOverview data={d.pipeline} />}
+      {d && <><StudyIndicators data={d.pipeline} projects={d.projects} /><StudyOverview data={d.pipeline} /></>}
       {error && <p className="mb-4 text-sm text-destructive">Les indicateurs n’ont pas pu être chargés.</p>}
-      <h2 className="mb-3 font-semibold">Territoires</h2>
+      <h2 className="mb-1 font-semibold">Couverture territoriale</h2><p className="mb-3 text-xs text-muted-foreground">Référentiel partagé et données de ressources, demande et projets.</p>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
         <Stat label="Pays" value={v(d?.countries)} /><Stat label="Régions" value={v(d?.regions)} /><Stat label="Départements" value={v(d?.departments)} />
         <Stat label="Localités" value={v(d?.localities)} /><Stat label="Sites d’étude" value={v(d?.sites)} />

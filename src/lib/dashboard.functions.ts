@@ -38,15 +38,21 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
     };
     const [dossierRows, weatherRows, simulationRows, projectRows, reportRows, requestRows] = await Promise.all([
       readRows("site_reference_dossiers", "id,name,geography,site_id,created_at,weather_dataset_id,pvgis_request_id,nasa_request_id", "created_at", context.userId),
-      readRows("site_weather_datasets", "id,name,source,status,created_at,site_id,locality_id,period_start,period_end,samples,method:provenance->>method,retrievedAt:provenance->>retrieved_at,study_sites(name)", "created_at", undefined, (w) => {
-        const { samples, study_sites, ...summary } = w;
-        return { ...summary, hours: Array.isArray(samples) ? samples.length : null, siteName: study_sites?.name ?? null };
+      readRows("site_weather_datasets", "id,name,source,status,created_at,site_id,locality_id,period_start,period_end,method:provenance->>method,retrievedAt:provenance->>retrieved_at,study_sites(name)", "created_at", undefined, (w) => {
+        const { study_sites, ...summary } = w;
+        return { ...summary, hours: null as number | null, siteName: study_sites?.name ?? null };
       }),
       readRows("simulations", "id,name,status,engine_version,updated_at,created_at,project_id", "updated_at"),
       readRows("projects", "id,name,status,locality_id,created_at,updated_at,localities(latitude,longitude)", "updated_at"),
       readRows("reports", "id,title,project_id,generated_at,generated_file_path,created_at", "created_at"),
       readRows("provider_requests", "id,provider,status,retrieved_at", "retrieved_at", context.userId),
     ]);
+    // Hour counts come from stored samples, read only for the five sheets displayed.
+    const shown = [...weatherRows].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 5);
+    for (const w of shown) {
+      const { data, error } = await sb.from("site_weather_datasets").select("samples").eq("id", w.id).maybeSingle();
+      if (!error && Array.isArray(data?.samples)) w.hours = data.samples.length;
+    }
     const pipeline = summarizeStudyPipeline(dossierRows, weatherRows, simulationRows, projectRows, reportRows, requestRows);
     const resourcesByType: Record<string, number> = { solar: 0, wind: 0, biomass: 0, waste: 0 };
     const resourcesValidated = (res ?? []).filter((r: any) => r.validation_status === "validated").length;

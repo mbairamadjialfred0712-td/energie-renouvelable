@@ -1,8 +1,9 @@
 # Feuille de route
 
 ## PROMPT 28 — centre de pilotage
-- [ ] Réorganiser le tableau de bord, enrichir les lectures existantes et préserver la couverture territoriale.
-- [ ] Tester données réelles, liens, états vides et formats ordinateur/tablette/mobile ; rédiger IMPLEMENTATION_DASHBOARD_ENERGIE.md.
+- [x] Centre de pilotage : en-tête, recherche, 5 indicateurs, sites, météo, état des études, activité, couverture territoriale.
+- [x] 13 tests, navigateur 1280/820/390 px ; IMPLEMENTATION_DASHBOARD_ENERGIE.md.
+- [ ] En attente : isolation A/B ordinaire, dossiers sur la carte, publication décidée par Joël.
 
 ## PROMPT 27 — fiabilisation géographique
 - [x] Auditer recherche, fournisseurs, dossiers, sites, météo, coordonnées et politiques actives avant modification.

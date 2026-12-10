@@ -24,9 +24,9 @@ export function summarizeStudyPipeline(dossiers: Dossier[], weather: Weather[], 
     ...dossiers.map((r) => ({ id: r.id, name: r.name, kind: "site" as const, label: "Dossier créé", at: r.created_at })),
     ...weather.map((r) => ({ id: r.id, name: r.name, kind: "weather" as const, label: "Fiche météo créée", at: r.created_at })),
     ...projects.map((r) => ({ id: r.id, name: r.name, kind: "project" as const, label: "Projet créé", at: r.created_at })),
-    ...simulations.map((r) => ({ id: r.id, name: r.name, kind: "simulation" as const, label: `Simulation · ${r.status}`, at: r.updated_at })),
+    ...simulations.map((r) => ({ id: r.id, name: r.name, kind: "simulation" as const, label: `Simulation · ${({ draft: "brouillon", queued: "en attente", running: "en cours", completed: "terminée", failed: "échouée" } as Record<string, string>)[r.status] ?? r.status}`, at: r.updated_at })),
     ...generated.map((r) => ({ id: r.id, name: r.title, kind: "report" as const, label: "Rapport généré", at: r.generated_at ?? "" })),
-    ...requests.filter((r) => r.status === "ok").map((r) => ({ id: r.id, name: r.provider, kind: "request" as const, label: r.provider === "nominatim" ? "Recherche fournisseur enregistrée" : "Récupération fournisseur enregistrée", at: r.retrieved_at })),
+    ...requests.filter((r) => r.status === "ok").map((r) => ({ id: r.id, name: ({ nominatim: "OpenStreetMap / Nominatim", pvgis: "PVGIS", nasa: "NASA POWER" } as Record<string, string>)[r.provider] ?? r.provider, kind: "request" as const, label: r.provider === "nominatim" ? "Recherche fournisseur enregistrée" : "Récupération fournisseur enregistrée", at: r.retrieved_at })),
   ].filter((r) => stamp(r.at) > 0);
   return {
     dossiers: dossiers.length,
