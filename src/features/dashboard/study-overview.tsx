@@ -33,22 +33,25 @@ export function StudyOverview({ data }: { data: Pipeline }) {
     <div className="grid gap-6 xl:grid-cols-2">
       <Panel title="Sites d’étude" icon={MapPin} to="/geography/reference" label="Rechercher">
         {!data.recentDossiers.length ? <Empty>Aucun dossier de site. Lancez une recherche de lieu pour créer votre première étude.</Empty> :
-          <ul className="divide-y divide-border">{data.recentDossiers.map((d) => <li key={d.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <ul className="divide-y divide-border">{data.recentDossiers.map((d) => <li key={d.id}><Link to="/geography/reference/$id" params={{ id: d.id }} aria-label={`Ouvrir le dossier ${d.name}`} className="grid gap-2 rounded-md py-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="min-w-0"><p className="break-words text-sm font-medium">{d.name}</p><p className="text-xs text-muted-foreground">{[d.locality, d.country].filter(Boolean).join(" · ") || "Localité non renseignée"} · {coord(d.latitude)}, {coord(d.longitude)}</p>
               <div className="mt-2 flex flex-wrap gap-1.5"><Badge variant="outline">{d.acquisition ? ACQUISITION_LABELS[d.acquisition] : "Méthode non documentée"}</Badge><Badge variant={d.confirmed ? "secondary" : "outline"}>{d.confirmed ? "Position confirmée" : "Position à confirmer"}</Badge><Badge variant="outline">{d.weatherCount} fiche(s) météo</Badge></div>
               <p className="mt-1 text-xs text-muted-foreground">Dernière activité : {date(d.lastActivity)}</p></div>
-            <Button asChild size="sm" variant="outline"><Link to="/geography/reference/$id" params={{ id: d.id }}>Ouvrir</Link></Button></li>)}</ul>}
+            <span className="flex items-center gap-1 text-sm text-primary">Ouvrir<ArrowUpRight className="h-4 w-4" /></span></Link></li>)}</ul>}
       </Panel>
       <Panel title="Données météorologiques" icon={CloudSun} to="/geography/weather" label="Toutes">
         {!data.recentWeather.length ? <Empty>Aucune fiche météo. Elles se préparent depuis un dossier de site ou par import.</Empty> :
-          <ul className="divide-y divide-border">{data.recentWeather.map((w) => { const typical = /tmy/i.test(w.method ?? ""); return <li key={w.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <ul className="divide-y divide-border">{data.recentWeather.map((w) => { const typical = /tmy/i.test(w.method ?? ""); return <li key={w.id}><Link to="/geography/weather/$id" params={{ id: w.id }} aria-label={`Ouvrir la fiche météo ${w.name}`} className="grid gap-2 rounded-md py-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="min-w-0"><p className="break-words text-sm font-medium">{w.siteName ?? w.name}</p><p className="break-words text-xs text-muted-foreground">{w.source || "Source non renseignée"} · {date(w.period_start)} → {date(w.period_end)} · {w.hours == null ? "heures non lues" : `${fmt(w.hours)} h`}</p>
               <div className="mt-2 flex flex-wrap gap-1.5"><Badge variant="outline">{w.method ? (typical ? "Année typique" : "Année réelle / série importée") : "Type non documenté"}</Badge><Badge variant={w.status === "validated" ? "secondary" : "outline"}>{w.status === "validated" ? "Validée" : `${statusLabels[w.status] ?? w.status} — non validée scientifiquement`}</Badge></div>
               <p className="mt-1 text-xs text-muted-foreground">Récupérée le {date(w.retrievedAt ?? w.created_at)}</p></div>
-            <Button asChild size="sm" variant="outline"><Link to="/geography/weather/$id" params={{ id: w.id }}>Ouvrir</Link></Button></li>; })}</ul>}
+            <span className="flex items-center gap-1 text-sm text-primary">Ouvrir<ArrowUpRight className="h-4 w-4" /></span></Link></li>; })}</ul>}
         <p className="mt-3 text-xs text-muted-foreground">Les années typiques PVGIS ne sont pas encore raccordées aux calculs PV : leur convention horaire attend une validation scientifique.</p>
       </Panel>
     </div>
+    <Panel title="Simulations récentes" icon={FlaskConical} to="/simulations" label="Toutes">
+      {!data.recentSimulations.length ? <Empty>Aucune simulation enregistrée.</Empty> : <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{data.recentSimulations.map((s) => <li key={s.id}><Link to="/simulations/$id/results" params={{ id: s.id }} aria-label={`Ouvrir la simulation ${s.name}`} className="flex h-full flex-col gap-3 rounded-md border border-border p-4 transition-colors hover:border-primary hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><p className="break-words text-sm font-medium">{s.name}</p><div className="flex flex-wrap items-center gap-2"><Badge variant={s.status === "failed" ? "destructive" : "outline"}>{statusLabels[s.status] ?? s.status}</Badge><span className="text-xs text-muted-foreground">{date(s.updated_at)}</span></div><span className="mt-auto flex items-center gap-1 text-sm text-primary">Ouvrir<ArrowUpRight className="h-4 w-4" /></span></Link></li>)}</ul>}
+    </Panel>
     <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <Panel title="État des études" icon={FolderKanban} to="/projects" label="Mes projets">
         {!data.recentProjects.length ? <Empty>Aucun projet enregistré.</Empty> : <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-sm"><thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="py-2 font-medium">Projet</th><th className="px-2">Géographie</th><th className="px-2">Météo (localité)</th><th className="px-2">Préparée</th><th className="px-2">Exécutée</th><th className="px-2">Rapport</th></tr></thead>
