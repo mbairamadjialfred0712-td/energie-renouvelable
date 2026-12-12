@@ -53,6 +53,7 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
       const { data, error } = await sb.from("site_weather_datasets").select("samples").eq("id", w.id).maybeSingle();
       if (!error && Array.isArray(data?.samples)) w.hours = data.samples.length;
     }
+    const { data: profile } = await sb.from("profiles").select("display_name").eq("id", context.userId).maybeSingle();
     const pipeline = summarizeStudyPipeline(dossierRows, weatherRows, simulationRows, projectRows, reportRows, requestRows);
     const resourcesByType: Record<string, number> = { solar: 0, wind: 0, biomass: 0, waste: 0 };
     const resourcesValidated = (res ?? []).filter((r: any) => r.validation_status === "validated").length;
@@ -82,7 +83,7 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
     const population = (locs ?? []).reduce((sum: number, l: any) => sum + (l.population ? Number(l.population) : 0), 0);
 
     return {
-      pipeline,
+      pipeline, displayName: (profile?.display_name as string | undefined)?.trim() || null,
       localities, simulations, projects, scenarios, resources, countries, sites, regions, departments,
       resourcesByType, resourcesValidated, solar, localitiesWithResources, biomassReferences: biomassReferences ?? 0, resourcePoints,
       demands: (dem ?? []).length, demandBySector, demandByStatus,

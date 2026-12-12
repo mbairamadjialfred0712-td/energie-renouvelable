@@ -66,6 +66,10 @@
   --color-brand-panel-muted: var(--brand-panel-muted);
   --color-brand-highlight: var(--brand-highlight);
   --color-status-ready: var(--status-ready);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-overlay: var(--overlay);
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
@@ -111,6 +115,10 @@
   --brand-panel-muted: oklch(0.78 0.025 245);
   --brand-highlight: oklch(0.79 0.15 88);
   --status-ready: oklch(0.64 0.16 155);
+  --warning: oklch(0.72 0.16 60);
+  --warning-foreground: oklch(0.42 0.11 50);
+  --success: oklch(0.64 0.16 155);
+  --success-foreground: oklch(0.38 0.1 160);
   --overlay: oklch(0.12 0.025 255 / 70%);
 }
 

@@ -60,5 +60,8 @@ export function summarizeStudyPipeline(dossiers: Dossier[], weather: Weather[], 
         reports: generated.filter((r) => r.project_id === p.id).length };
     }),
     activity: recent(activity, (r) => r.at, 8),
+    lastActivity: recent(activity, (r) => r.at, 1)[0]?.at ?? null,
+    dossierProgress: { created: dossiers.length, withWeather: dossiers.filter((d) => d.weather_dataset_id || (d.site_id && weather.some((w) => w.site_id === d.site_id))).length },
+    weatherBySource: count(weather, (w) => /pvgis/i.test(w.source ?? "") ? "PVGIS" : /nasa/i.test(w.source ?? "") ? "NASA POWER" : "Autre / import"),
   };
 }
