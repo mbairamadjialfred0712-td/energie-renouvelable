@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Search, ShieldCheck, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { StudyOverview, StudyIndicators } from "@/features/dashboard/study-overview";
 import { useQuery } from "@tanstack/react-query";
@@ -25,21 +25,29 @@ export function Stat({ label, value, hint }: { label: string; value: string | nu
 function Dashboard() {
   const [placeQuery, setPlaceQuery] = useState("");
   const navigate = useNavigate();
-  const { data: d, isLoading, error } = useQuery({ queryKey: ["dashboard-summary"], queryFn: () => getDashboardSummary() });
+  const { data: d, isLoading, error, refetch, isFetching } = useQuery({ queryKey: ["dashboard-summary"], queryFn: () => getDashboardSummary() });
   const v = (n: number | undefined) => (isLoading ? "…" : error ? "—" : fmt(n ?? 0));
   const points: MapPoint[] = [
     ...(d?.localityPoints ?? []).map((p) => ({ ...p, kind: "locality" as const })),
     ...(d?.sitePoints ?? []).map((p) => ({ ...p, kind: "site" as const, detail: p.site_type })),
   ];
+  const search = (q: string) => { if (q.trim().length >= 2) void navigate({ to: "/geography/reference", search: { query: q.trim(), launch: true } }); };
+  const last = d?.pipeline.lastActivity;
   return (
-    <WorkspacePage eyebrow="Vue d’ensemble" title="Centre de pilotage énergétique" description="Suivez vos sites, vos ressources et vos études énergétiques." action={<div className="flex flex-wrap justify-end gap-2"><Button asChild variant="outline"><Link to="/projects">Mes projets</Link></Button><Button asChild><Link to="/geography/reference">Nouvelle étude</Link></Button></div>}>
-      <form className="mb-8 flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-5 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (placeQuery.trim().length >= 2) void navigate({ to: "/geography/reference", search: { query: placeQuery.trim(), launch: true } }); }}>
-        <div className="flex-1"><label htmlFor="dashboard-place" className="mb-2 block text-sm font-semibold">Rechercher un lieu</label><Input id="dashboard-place" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} placeholder="Ville, localité ou pays…" /></div>
-        <Button className="sm:self-end" type="submit" disabled={placeQuery.trim().length < 2}><Search />Rechercher</Button>
-      </form>
-      {isLoading && <p className="mb-6 text-sm text-muted-foreground" role="status">Chargement des dossiers, fiches météo et simulations…</p>}
-      {d && <><StudyIndicators data={d.pipeline} projects={d.projects} /><StudyOverview data={d.pipeline} /></>}
-      {error && <p className="mb-4 text-sm text-destructive">Les indicateurs n’ont pas pu être chargés.</p>}
+    <WorkspacePage eyebrow={d?.displayName ? `Bienvenue, ${d.displayName}` : "Vue d’ensemble"} title="Centre de pilotage énergétique" description={`Suivez vos sites, vos ressources et vos études énergétiques.${last ? ` Dernière opération enregistrée : ${new Date(last).toLocaleDateString("fr-FR")}.` : ""}`} action={<div className="flex flex-wrap justify-end gap-2"><Button asChild variant="outline"><Link to="/projects">Mes projets</Link></Button><Button asChild><Link to="/geography/reference">Nouvelle étude</Link></Button></div>}>
+      <section className="mb-6 rounded-lg border border-primary/25 bg-card p-5 shadow-xs sm:p-6" aria-labelledby="dashboard-search-title">
+        <h2 id="dashboard-search-title" className="text-lg font-semibold">Rechercher un lieu pour démarrer une étude</h2>
+        <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); search(placeQuery); }}>
+          <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="dashboard-place" aria-label="Rechercher un lieu" className="h-11 pl-9" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} placeholder="Ville, localité ou pays…" /></div>
+          <Button className="h-11" type="submit" disabled={placeQuery.trim().length < 2}><Search />Rechercher</Button>
+        </form>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Exemples :</span>{["Lomé", "Dapaong", "Abidjan", "Cotonou", "Ouagadougou"].map((c) => <button key={c} type="button" onClick={() => search(c)} className="rounded-full border border-border px-3 py-1 text-foreground transition-colors hover:border-primary hover:text-primary">{c}</button>)}</div>
+        <p className="mt-3 text-xs text-muted-foreground">Le résultat d’une recherche est une position approximative : l’emplacement exact du projet se confirme ensuite sur la carte du dossier.</p>
+      </section>
+      {error && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4" role="alert"><p className="text-sm text-destructive">Les données du tableau de bord n’ont pas pu être chargées. Vérifiez votre connexion.</p><Button size="sm" variant="outline" onClick={() => void refetch()} disabled={isFetching}><RefreshCw />Réessayer</Button></div>}
+      <StudyIndicators data={d?.pipeline} projects={d?.projects} failed={!!error} />
+      {isLoading && <div className="mb-8 grid gap-6 xl:grid-cols-2" role="status" aria-label="Chargement des dossiers, fiches météo et simulations"><div className="h-56 animate-pulse rounded-lg bg-muted" /><div className="h-56 animate-pulse rounded-lg bg-muted" /></div>}
+      {d && <StudyOverview data={d.pipeline} coverage={d} />}
       <h2 className="mb-1 font-semibold">Couverture territoriale</h2><p className="mb-3 text-xs text-muted-foreground">Référentiel partagé et données de ressources, demande et projets.</p>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
         <Stat label="Pays" value={v(d?.countries)} /><Stat label="Régions" value={v(d?.regions)} /><Stat label="Départements" value={v(d?.departments)} />
@@ -95,6 +103,7 @@ function Dashboard() {
         <p className="mb-4 text-sm text-muted-foreground">{points.length} point(s) avec coordonnées GPS enregistrées.</p>
         {!isLoading && <TerritoryMap points={points} />}
       </section>
+      <aside className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-lg border border-border bg-muted/40 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck className="h-4 w-4 text-primary" /><p>Les données affichées proviennent de sources documentées. Leur disponibilité ne signifie pas qu’elles ont été validées scientifiquement{d ? ` : ${d.pipeline.pendingWeather} fiche(s) météo et ${d.pipeline.toConfirm.length} position(s) restent à valider` : ""}. Les années typiques PVGIS ne sont pas raccordées aux calculs.</p></aside>
     </WorkspacePage>
   );
 }
