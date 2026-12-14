@@ -1,11 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Search, ShieldCheck, RefreshCw } from "lucide-react";
+import { Search, ShieldCheck, RefreshCw, MapPin, FolderKanban, Plus, Clock, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { StudyOverview, StudyIndicators } from "@/features/dashboard/study-overview";
+import { StudyOverview, StudyIndicators, StudyDetails } from "@/features/dashboard/study-overview";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardSummary } from "@/lib/dashboard.functions";
-import { WorkspacePage } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { TerritoryMap, type MapPoint } from "@/features/geography/territory-map";
 
@@ -34,20 +33,33 @@ function Dashboard() {
   const search = (q: string) => { if (q.trim().length >= 2) void navigate({ to: "/geography/reference", search: { query: q.trim(), launch: true } }); };
   const last = d?.pipeline.lastActivity;
   return (
-    <WorkspacePage eyebrow={d?.displayName ? `Bienvenue, ${d.displayName}` : "Vue d’ensemble"} title="Centre de pilotage énergétique" description={`Suivez vos sites, vos ressources et vos études énergétiques.${last ? ` Dernière opération enregistrée : ${new Date(last).toLocaleDateString("fr-FR")}.` : ""}`} action={<div className="flex flex-wrap justify-end gap-2"><Button asChild variant="outline"><Link to="/projects">Mes projets</Link></Button><Button asChild><Link to="/geography/reference">Nouvelle étude</Link></Button></div>}>
-      <section className="mb-6 rounded-lg border border-primary/25 bg-card p-5 shadow-xs sm:p-6" aria-labelledby="dashboard-search-title">
-        <h2 id="dashboard-search-title" className="text-lg font-semibold">Rechercher un lieu pour démarrer une étude</h2>
-        <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); search(placeQuery); }}>
-          <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="dashboard-place" aria-label="Rechercher un lieu" className="h-11 pl-9" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} placeholder="Ville, localité ou pays…" /></div>
-          <Button className="h-11" type="submit" disabled={placeQuery.trim().length < 2}><Search />Rechercher</Button>
+    <div className="min-h-screen">
+      <header className="grid gap-4 border-b border-border bg-background px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-10">
+        <div className="min-w-0">
+          <p className="text-base font-semibold text-primary">{d?.displayName ? `Bonjour, ${d.displayName} 👋` : "Bonjour 👋"}</p>
+          <h1 className="mt-1 break-words text-2xl font-semibold text-foreground sm:text-3xl">Centre de pilotage énergétique</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">Suivez vos sites, vos ressources et vos études énergétiques.</p>
+        </div>
+        <div className="flex flex-col gap-3 lg:items-end">
+          <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/projects"><FolderKanban />Mes projets</Link></Button><Button asChild><Link to="/geography/reference"><Plus />Nouvelle étude</Link></Button></div>
+          {last && <p className="flex w-fit items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" />Dernière mise à jour : {new Date(last).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
+        </div>
+      </header>
+      <div className="p-5 sm:p-8 lg:p-10">
+      <section className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-5 shadow-xs" aria-labelledby="dashboard-search-title">
+        <h2 id="dashboard-search-title" className="flex items-center gap-2 font-semibold"><MapPin className="h-4 w-4 shrink-0 text-primary" />Rechercher un lieu pour démarrer une étude</h2>
+        <form className="mt-3 flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); search(placeQuery); }}>
+          <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="dashboard-place" aria-label="Rechercher un lieu" className="h-11 bg-background pl-9" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} placeholder="Ville, localité ou pays…" /></div>
+          <Button className="h-11 px-6" type="submit" disabled={placeQuery.trim().length < 2}><Search />Rechercher</Button>
         </form>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Exemples :</span>{["Lomé", "Dapaong", "Abidjan", "Cotonou", "Ouagadougou"].map((c) => <button key={c} type="button" onClick={() => search(c)} className="rounded-full border border-border px-3 py-1 text-foreground transition-colors hover:border-primary hover:text-primary">{c}</button>)}</div>
-        <p className="mt-3 text-xs text-muted-foreground">Le résultat d’une recherche est une position approximative : l’emplacement exact du projet se confirme ensuite sur la carte du dossier.</p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground"><span>Exemple :</span>{["Lomé", "Dapaong", "Korhogo", "Cotonou"].map((c, i, all) => <span key={c}><button type="button" onClick={() => search(c)} className="rounded text-foreground underline-offset-2 hover:text-primary hover:underline">{c}</button>{i < all.length - 1 ? "," : ", etc."}</span>)}<span className="basis-full sm:basis-auto">La position trouvée est approximative et se confirme dans le dossier.</span></p>
       </section>
       {error && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4" role="alert"><p className="text-sm text-destructive">Les données du tableau de bord n’ont pas pu être chargées. Vérifiez votre connexion.</p><Button size="sm" variant="outline" onClick={() => void refetch()} disabled={isFetching}><RefreshCw />Réessayer</Button></div>}
       <StudyIndicators data={d?.pipeline} projects={d?.projects} failed={!!error} />
       {isLoading && <div className="mb-8 grid gap-6 xl:grid-cols-2" role="status" aria-label="Chargement des dossiers, fiches météo et simulations"><div className="h-56 animate-pulse rounded-lg bg-muted" /><div className="h-56 animate-pulse rounded-lg bg-muted" /></div>}
       {d && <StudyOverview data={d.pipeline} coverage={d} />}
+      <aside className="mb-8 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm text-muted-foreground sm:grid-cols-[auto_minmax(0,1fr)_auto]"><ShieldCheck className="h-4 w-4 text-primary" /><p>Les données affichées proviennent de sources documentées. Leur disponibilité ne signifie pas qu’elles sont validées scientifiquement{d ? ` : ${d.pipeline.pendingWeather} fiche(s) météo et ${d.pipeline.toConfirm.length} position(s) restent à valider` : ""}.</p><Link to="/geography/weather" className="col-start-2 flex items-center gap-1.5 font-medium text-primary hover:underline sm:col-start-3">En savoir plus<ArrowRight className="h-4 w-4" /></Link></aside>
+      {d && <StudyDetails data={d.pipeline} />}
       <h2 className="mb-1 font-semibold">Couverture territoriale</h2><p className="mb-3 text-xs text-muted-foreground">Référentiel partagé et données de ressources, demande et projets.</p>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
         <Stat label="Pays" value={v(d?.countries)} /><Stat label="Régions" value={v(d?.regions)} /><Stat label="Départements" value={v(d?.departments)} />
@@ -103,7 +115,7 @@ function Dashboard() {
         <p className="mb-4 text-sm text-muted-foreground">{points.length} point(s) avec coordonnées GPS enregistrées.</p>
         {!isLoading && <TerritoryMap points={points} />}
       </section>
-      <aside className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-lg border border-border bg-muted/40 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck className="h-4 w-4 text-primary" /><p>Les données affichées proviennent de sources documentées. Leur disponibilité ne signifie pas qu’elles ont été validées scientifiquement{d ? ` : ${d.pipeline.pendingWeather} fiche(s) météo et ${d.pipeline.toConfirm.length} position(s) restent à valider` : ""}. Les années typiques PVGIS ne sont pas raccordées aux calculs.</p></aside>
-    </WorkspacePage>
+      </div>
+    </div>
   );
 }

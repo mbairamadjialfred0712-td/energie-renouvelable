@@ -1,7 +1,7 @@
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Battery, LayoutDashboard, Map, Sun, Activity, FlaskConical, Layers3, LineChart, FolderKanban, Upload, FileText, Settings, LogOut, Menu, X, Database, ChevronRight } from "lucide-react";
+import { Battery, LayoutDashboard, Map, Sun, Activity, FlaskConical, Layers3, LineChart, FolderKanban, Upload, FileText, Settings, LogOut, Menu, X, Database } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import logoAsset from "@/assets/energie-renouvelable-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ export function AppShell() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const me = useQuery({ queryKey: ["session-email"], queryFn: async () => (await supabase.auth.getUser()).data.user?.email ?? null });
+  const me = useQuery({ queryKey: ["session-email"], queryFn: async () => { const user = (await supabase.auth.getUser()).data.user; if (!user) return null; const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(); return data?.display_name?.trim() || user.email || null; } });
   const access = useQuery({ queryKey: ["technical-settings"], queryFn: () => getTechnicalSettings() });
   const signOut = async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); navigate({ to: "/login", replace: true }); };
   return <div className="min-h-screen bg-workspace lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -46,10 +46,10 @@ export function AppShell() {
       </div>
       <div className="px-5 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted">Espace d’étude</div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-5">
-        {nav.map(({ label, to, icon: Icon }) => <Link key={to} to={to} onClick={() => setOpen(false)} className="flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent" activeProps={{ className: "bg-primary/10 font-semibold text-primary" }}><Icon className="h-[18px] w-[18px] shrink-0" /><span className="min-w-0 truncate">{label}</span><ChevronRight className="ml-auto h-3.5 w-3.5 opacity-45" /></Link>)}
+        {nav.map(({ label, to, icon: Icon }) => <Link key={to} to={to} onClick={() => setOpen(false)} className="flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent" activeProps={{ className: "bg-primary/10 font-semibold text-primary shadow-[inset_-3px_0_0_var(--primary)]" }}><Icon className="h-[18px] w-[18px] shrink-0" /><span className="min-w-0 truncate">{label}</span></Link>)}
         {access.data?.isAdmin && <Link to="/testers" onClick={() => setOpen(false)} className="flex h-10 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground hover:bg-sidebar-accent"><Settings className="h-[18px] w-[18px]" />Accès des testeurs</Link>}
       </nav>
-      <div className="border-t border-sidebar-border p-3">{me.data && <div className="mb-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md px-3 py-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{me.data.slice(0, 1)}</span><span className="min-w-0"><span className="block truncate text-sm font-medium text-sidebar-foreground">{me.data}</span><span className="block text-xs text-muted-foreground">{access.data?.isAdmin ? "Administrateur" : "Compte connecté"}</span></span></div>}<Button variant="ghost" className="w-full justify-start" onClick={signOut}><LogOut />Se déconnecter</Button></div>
+      <div className="border-t border-sidebar-border p-3">{me.data && <div className="mb-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md px-3 py-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{me.data.split(/\s+/).slice(0, 2).map((w) => w.slice(0, 1)).join("")}</span><span className="min-w-0"><span className="block truncate text-sm font-medium text-sidebar-foreground">{me.data}</span><span className="block text-xs text-muted-foreground">{access.data?.isAdmin ? "Administrateur" : "Compte connecté"}</span></span></div>}<Button variant="ghost" className="w-full justify-start" onClick={signOut}><LogOut />Se déconnecter</Button></div>
     </aside>
     <main className="min-w-0"><ContextNavigation /><Outlet /></main>
   </div>;

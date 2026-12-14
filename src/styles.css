@@ -66,6 +66,8 @@
   --color-brand-panel-muted: var(--brand-panel-muted);
   --color-brand-highlight: var(--brand-highlight);
   --color-status-ready: var(--status-ready);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
@@ -115,6 +117,8 @@
   --brand-panel-muted: oklch(0.78 0.025 245);
   --brand-highlight: oklch(0.79 0.15 88);
   --status-ready: oklch(0.64 0.16 155);
+  --info: oklch(0.55 0.15 250);
+  --violet: oklch(0.5 0.18 300);
   --warning: oklch(0.72 0.16 60);
   --warning-foreground: oklch(0.42 0.11 50);
   --success: oklch(0.64 0.16 155);
