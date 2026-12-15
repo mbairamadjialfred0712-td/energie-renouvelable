@@ -2,7 +2,8 @@
 
 ## PROMPT 29 — refonte UltraPro du tableau de bord
 - [x] Accueil, recherche avec exemples, KPI avec chargement/erreur, sites + carte, météo, état des études, couverture, bandeau scientifique, profil dans la navigation ; REFONTE_ULTRAPRO_DASHBOARD.md.
-- [ ] En attente : image de référence de Joël (non jointe), état vide et isolation A/B en navigateur, publication décidée par Joël.
+- [x] Image de référence reçue le 13/12 : mise en page alignée, écarts documentés.
+- [ ] En attente : état vide et isolation A/B en navigateur, publication décidée par Joël.
 
 ## PROMPT 28 — centre de pilotage
 - [x] Centre de pilotage : en-tête, recherche, 5 indicateurs, sites, météo, état des études, activité, couverture territoriale.

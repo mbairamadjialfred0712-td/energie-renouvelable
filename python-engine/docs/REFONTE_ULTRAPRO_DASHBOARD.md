@@ -34,3 +34,10 @@ Règles appliquées :
 - Recherche de lieu : aucun journal dédié ; seules les requêtes fournisseurs réussies apparaissent dans l’activité.
 - Dossier Dapaong toujours « position à confirmer » ; deux fiches QA synthétiques de type non documenté.
 - Carte générale : dossiers de site non ajoutés. Tableau de bord public inchangé. Version publiée non mise à jour.
+
+## 5. Alignement sur l’image de référence (13 décembre 2026)
+Image reçue après la première livraison. Repris : salutation, boutons avec icônes, pastille « Dernière mise à jour », bloc de recherche teinté, cinq cartes à icône ronde colorée et lien « Voir… », carte de site avec vignette cartographique, lignes météo avec fournisseur et statut, rangée État des études (anneau) / Couverture (barres) / Activité, bandeau « En savoir plus », menu sans chevrons avec nom du profil.
+
+Écarts volontaires, faute de données réelles : pas de bouton « Utiliser ma position » (le GPS reste dans le dossier, avec confirmation) ; pas d’altitude ; anneau = part des dossiers avec météo ; barres de couverture seulement pour PVGIS et NASA (part des dossiers), nombres de fiches pour éolien et biomasse, « Non intégré » pour les réseaux (aucune source GWA, FAO, Enedis/OSM dans l’application) ; simulations récentes, suivi des projets et couverture territoriale conservés sous le bandeau.
+
+Tests : 13 tests, contrôle de types, navigateur 1536 / 820 / 393 px sans débordement, liens dossier, fiche météo, simulation, projets, nouvelle étude et exemple « Korhogo » vérifiés.
