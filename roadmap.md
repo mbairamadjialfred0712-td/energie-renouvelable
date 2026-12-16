@@ -123,3 +123,6 @@
 ## Tableau de bord — 08/12/2026
 - [x] Ajouter dossiers, météo, positions à confirmer et états des simulations sans modifier moteurs ni données.
 - [x] 12 tests réussis ; session Joël en lecture seule : 1 dossier, 3 fiches météo, 5 simulations, 1 position à confirmer ; recherche Abengourou (3 résultats), ouverture dossier/météo/résultat finance et affichage mobile sans débordement vérifiés. Aucune publication.
+
+## Raccordement fiche météo → calcul PV — 16/12/2026
+- [ ] Fiches validées uniquement ; PVGIS avec méthode à deux horloges, résultats marqués « méthode horaire non validée » ; années bissextiles sans 29 février, non transmissibles à la batterie.
