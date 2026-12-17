@@ -1,3 +1,4 @@
+import { assertBatteryCalendar } from '@/features/engine/pv-weather';
 import { batteryRequestSchema } from '@/features/engine/battery-contract';
 import type { SimulationRequest } from '@/features/engine/engine-contract';
 import type { ConfigSnapshot } from '@/features/storage/battery-model';
@@ -9,8 +10,9 @@ export async function prepareBatterySource(sb:any,request:SimulationRequest,conf
  if(error||!c||c.status!=='validated')throw new Error('Configuration inaccessible ou non validée.');
  const snap=c.snapshot as ConfigSnapshot|null;
  if(!snap?.sheet||snap.meta.datasheet_id!==c.datasheet_id)throw new Error('Instantané complet requis ; actualisation explicite nécessaire.');
- const {data:pv,error:pe}=await sb.from('simulations').select('id,status,engine_version,project_id,locality_id').eq('id',pvId).maybeSingle();
+ const {data:pv,error:pe}=await sb.from('simulations').select('id,status,engine_version,project_id,locality_id,parameters').eq('id',pvId).maybeSingle();
  if(pe||!pv||pv.status!=='completed'||!pv.engine_version?.startsWith('photovoltaic')||pv.project_id!==c.project_id)throw new Error('PV terminé du même projet requis.');
+ assertBatteryCalendar(pv.parameters?.request ?? {});
  const series=await readSimulationSeries(sb,pvId,'series_ac_energy');
  if(!series||series.unit!=='kWh'||!request.timeseries||request.timeseries.timestamps.length!==series.timestamps.length||request.timeseries.timestamps.some((t,i)=>t!==series.timestamps[i]))throw new Error('Périodes PV et demande incompatibles.');
  if(!request.timeseries.series['demand_energy']?.source?.trim())throw new Error('Source de la demande horaire requise.');

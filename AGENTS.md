@@ -48,3 +48,4 @@
 - Population imports from the World Bank run server-side (weekly schedule + admin button) and write only empty or World Bank-sourced country values, logging every decision per run; values from other sources are never overwritten.
 
 - Dashboard study summaries use authenticated reads and the versioned position parser; keep weather validation, dossier provenance links and simulation statuses distinct, count reports only when generation evidence exists, and reconstruct activity from recorded dates so inventory never implies scientific readiness.
+- PV weather uses validated RLS snapshots and separate solar clocks; leap-day omission blocks battery handoff.

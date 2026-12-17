@@ -250,3 +250,25 @@ def test_direct_run_rejects_invalid_data(base):
 def test_fixed_settings_traceable(output):
     assert output.metadata["fixed_settings"] == {"en_snowloss": 0, "bifaciality": 0, "dc_degradation": 0, "analysis_period_years": 1}
     assert output.metadata["pysam_version"] == "7.1.1.post1"
+
+
+def test_pvgis_dual_clock_preserves_energy_labels(base):
+    body = copy.deepcopy(base)
+    body["input_data"]["solar_time_offset_hours"] = {"value": .1213, "unit": "h", "nature": "external", "source": "PVGIS — test synthétique"}
+    body["assumptions"]["solar_clock_method"] = {"value": "pvgis_dual_clock_v1", "unit": "-", "nature": "assumption"}
+    request = SimulationRequest.model_validate(body)
+    before = request.timeseries.timestamps.copy()
+    out = PVWattsV8Engine().run(request)
+    assert request.timeseries.timestamps == before
+    assert out.metadata["first_timestamp"] == before[0]
+    assert out.metadata["solar_time_offset_hours"] == .1213
+    assert len(out.timeseries["ac_energy"].values) == 8760
+    assert any(w.message == "méthode horaire non validée" for w in out.warnings)
+    assert "méthode horaire non validée" in out.results["annual_ac_energy"].method
+    assert out.metadata["scientific_validation"] == "pending"
+
+
+def test_pvgis_offset_requires_explicit_method(base):
+    body = copy.deepcopy(base)
+    body["input_data"]["solar_time_offset_hours"] = {"value": .1213, "unit": "h", "nature": "external", "source": "test"}
+    assert "invalid_solar_clock" in _errors(body)

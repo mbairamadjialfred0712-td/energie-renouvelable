@@ -62,6 +62,7 @@ const runInput = z.object({
   storage_config_id: z.string().uuid().optional(),
   pv_simulation_id: z.string().uuid().optional(),
   confirm_demand_project: z.boolean().optional(),
+  confirm_pv_weather: z.boolean().optional(),
   confirm_hourly_mean: z.boolean().optional(),
   confirm_radiation_conversion: z.boolean().optional(),
 }).strict();
@@ -82,6 +83,20 @@ const runEngine = createServerFn({ method: "POST" }).middleware([requireSupabase
     const objective = ENGINES[data.request.engine];
     if (!objective) throw new Error("Moteur non disponible.");
     let sourceSnapshot: Json = null;
+    if (data.request.engine === "photovoltaic" && data.weather_dataset_id) {
+      const { preparePvWeather } = await import("./pv-weather-source.server");
+      const prepared = await preparePvWeather(context.supabase, data.request, data.weather_dataset_id, data.confirm_pv_weather === true);
+      if (data.locality_id && data.locality_id !== prepared.localityId) throw new Error("Localité PV incohérente.");
+      if (data.project_id) {
+        const { data: project, error } = await context.supabase.from("projects").select("locality_id").eq("id", data.project_id).maybeSingle();
+        if (error || !project || project.locality_id !== prepared.localityId) throw new Error("Le projet doit être rattaché à la même localité que la météo.");
+      }
+      const declared = await callEngine("/capabilities", capabilitiesResponse);
+      if (!declared.engines.some(e => e.engine === "photovoltaic" && e.status === "available" && e.version === prepared.request.engine_version)) throw new Error("Mise à jour du service Python requise : moteur PV v1.1.0 nécessaire pour les fiches météo.");
+      data.request = prepared.request; data.locality_id = prepared.localityId;
+      sourceSnapshot = prepared.provenance as unknown as Json;
+    }
+
     if (data.request.engine === "battery") {
       if (data.confirm_demand_project !== true) throw new Error("Confirmez que la demande horaire correspond au projet de la configuration et du PV.");
       const { prepareBatterySource } = await import("./battery-source.server");
@@ -205,6 +220,7 @@ export const getSimulation = createServerFn({ method: "GET" }).middleware([requi
         payload: financePayloadSchema.parse((sim.data.parameters as { payload?: unknown }).payload),
       } : null,
       inputs: params.request?.input_data ?? {},
+      pvWeatherSource: (sim.data.parameters as { request?: { engine?: string } } | null)?.request?.engine === "photovoltaic" ? JSON.stringify((sim.data.parameters as { source_snapshot?: Json } | null)?.source_snapshot ?? null, null, 2) : null,
       batterySource: (sim.data.parameters as {request?:{engine?:string}} | null)?.request?.engine === "battery" ? JSON.stringify((sim.data.parameters as {source_snapshot?:Json}|null)?.source_snapshot??null,null,2) : null,
       batterySeries: (sim.data.parameters as {request?:{engine?:string}} | null)?.request?.engine === "battery" && sim.data.status === "completed" ? (res.data??[]).filter(r=>r.result_type.startsWith("series_")).map(r=>({key:r.result_type.slice(7),unit:r.unit,values:(r.timeseries as {values?:number[]}|null)?.values??[]})) : [],
       biomassSource: (sim.data.parameters as { request?: { engine?: string } } | null)?.request?.engine === "biomass" ? JSON.stringify((sim.data.parameters as { source_snapshot?: Json } | null)?.source_snapshot ?? null, null, 2) : null,
@@ -222,4 +238,12 @@ export const getSimulation = createServerFn({ method: "GET" }).middleware([requi
       error: params.error ? { message: String(params.error.message), details: (Array.isArray(params.error.details) ? params.error.details : []).map((d) => ({ field: d.field ?? null, message: String(d.message) })) } : null,
       results: (sim.data.status === "completed" ? res.data ?? [] : []).map((r) => ({ result_type: r.result_type, value: r.value, unit: r.unit, calculation_method: r.calculation_method, warnings: ((r.input_snapshot as { warnings?: { code: string; message: string }[] } | null)?.warnings ?? []).map((w) => ({ code: String(w.code), message: String(w.message) })) })),
     };
+  });
+
+export const getPvWeatherPreview = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { readPvWeather } = await import("./pv-weather-source.server");
+    const { w, site, selected } = await readPvWeather(context.supabase, data.id);
+    return { id: w.id, name: w.name, source: w.source, latitude: site.latitude, longitude: site.longitude, warnings: selected.warnings, hours: selected.timestamps.length, omittedHours: selected.omittedHours };
   });

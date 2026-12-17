@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { runPvSimulation } from "@/lib/engine.functions";
+import { getEngineStatus, getPvWeatherPreview, runPvSimulation } from "@/lib/engine.functions";
 import { listProjects } from "@/lib/projects.functions";
 import { ENGINE_SCHEMA_VERSION, type SimulationRequest } from "./engine-contract";
+import { PV_WEATHER_VERSION } from "./pv-weather";
 import { buildPvCsvTemplate, parsePvCsv, PV_SERIES, type ParsedSeries } from "./pv-csv";
 
 function downloadTemplate() {
@@ -34,7 +37,12 @@ const PARAMS = [
 ] as const;
 const NATURES = [["measured", "Mesurée"], ["external", "API / document externe"], ["estimate", "Estimée"], ["assumption", "Hypothèse"]] as const;
 
-export function PvSimulationForm() {
+export function PvSimulationForm({ weatherId }: { weatherId?: string }) {
+  const run = useServerFn(runPvSimulation); const qc = useQueryClient();
+  const preview = useQuery({ queryKey: ["pv-weather-preview", weatherId], queryFn: () => getPvWeatherPreview({ data: { id: weatherId! } }), enabled: !!weatherId });
+  const engine = useQuery({ queryKey: ["engine-status"], queryFn: () => getEngineStatus(), staleTime: 60000, enabled: !!weatherId });
+  const weatherEngineReady = engine.data?.state === "online" && engine.data.capabilities.engines.some(e => e.engine === "photovoltaic" && e.status === "available" && e.version === PV_WEATHER_VERSION);
+  const [confirmWeather, setConfirmWeather] = useState(false);
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -56,39 +64,42 @@ export function PvSimulationForm() {
   async function submit() {
     const errs: string[] = [];
     if (name.trim().length < 3) errs.push("Nom de la simulation requis.");
-    if (!csv) errs.push("Série horaire CSV requise.");
+    if (!weatherId && !csv) errs.push("Série horaire CSV requise.");
+    if (weatherId && (!preview.data || !confirmWeather)) errs.push("Fiche validée et confirmation des limites horaires requises.");
     if (csv?.errors.length) errs.push(...csv.errors);
     const year = Number(csv?.timestamps[0]?.slice(0, 4));
     const isLeap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-    if (isLeap && !omitLeapDay) errs.push("Confirmer la convention bissextile : 29 février exclu des données fournies.");
-    const offset = num(utcOffset);
+    if (!weatherId && isLeap && !omitLeapDay) errs.push("Confirmer la convention bissextile : 29 février exclu des données fournies.");
+    const offset = weatherId ? 0 : num(utcOffset);
     if (offset === null || !Number.isFinite(offset)) errs.push("Décalage UTC requis.");
     const input_data: SimulationRequest["input_data"] = {};
     for (const p of PARAMS) {
-      const v = num(values[p.key]);
+      const v = p.key === "latitude" && preview.data ? (preview.data.latitude ?? "") : p.key === "longitude" && preview.data ? preview.data.longitude : num(values[p.key]);
       if (v === null || !Number.isFinite(v)) errs.push(`${p.label} requis.`);
       else input_data[p.key] = { value: v, unit: p.unit, nature: (natures[p.key] ?? "assumption") as "assumption" };
     }
     const assumptions: SimulationRequest["assumptions"] = {};
-    if (csv && !("albedo" in csv.series)) {
+    if (weatherId || (csv && !("albedo" in csv.series))) {
       const a = num(albedo);
       if (a === null || !Number.isFinite(a)) errs.push("Albédo requis (aucune colonne albedo dans le fichier).");
       else assumptions["albedo"] = { value: a, unit: "-", nature: "assumption" };
     }
     setIssues(errs);
-    if (errs.length || !csv || offset === null) return;
+    if (errs.length || (!weatherId && !csv) || offset === null) return;
     const request: SimulationRequest = {
       schema_version: ENGINE_SCHEMA_VERSION, engine: "photovoltaic", input_data, assumptions,
       source_references: seriesSource.trim() ? [{ label: seriesSource.trim() }] : [],
-      timeseries: { timestamps: csv.timestamps, utc_offset_hours: offset, timestamp_convention: "period_start",
+      timeseries: csv && !weatherId ? { timestamps: csv.timestamps, utc_offset_hours: offset, timestamp_convention: "period_start",
         leap_day_convention: omitLeapDay ? "omit_feb29" : null,
-        series: Object.fromEntries(Object.entries(csv.series).flatMap(([k, vals]) => { const metric = PV_SERIES.find((s) => s.key === k); return metric ? [[k, { values: vals, unit: metric.unit, nature: seriesNature as "external", source: seriesSource.trim() || null }]] : []; })) },
+        series: Object.fromEntries(Object.entries(csv.series).flatMap(([k, vals]) => { const metric = PV_SERIES.find((s) => s.key === k); return metric ? [[k, { values: vals, unit: metric.unit, nature: seriesNature as "external", source: seriesSource.trim() || null }]] : []; })) } : null,
     };
     setBusy(true);
     try {
-      const r = await runPvSimulation({ data: { name: name.trim(), request, project_id: projectId || null } });
+      const r = await run({ data: { name: name.trim(), request, project_id: projectId || null, ...(weatherId ? { weather_dataset_id: weatherId, confirm_pv_weather: confirmWeather } : {}) } });
       if (r.status === "completed") toast.success("Simulation terminée.");
       else toast.error(r.message);
+      await qc.invalidateQueries({ queryKey: ["simulations"] });
+      await qc.invalidateQueries({ queryKey: ["dashboard-summary"] });
       navigate({ to: "/simulations/$id/results", params: { id: r.id } });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erreur.");
@@ -109,7 +120,18 @@ export function PvSimulationForm() {
         </select>
       </section>
 
-      <section className="space-y-3 rounded-lg border p-5">
+      {weatherId ? <section className="space-y-3 rounded-lg border p-5">
+        <h2 className="font-semibold">1. Fiche météo enregistrée</h2>
+        {!weatherEngineReady && <p className="text-sm text-destructive">Le parcours météo nécessite le moteur PV v{PV_WEATHER_VERSION} connecté. Mettez à jour le service Python avant le lancement.</p>}
+        {preview.isPending && <p>Vérification de la fiche météo…</p>}
+        {preview.error && <p role="alert" className="text-destructive">{preview.error.message}</p>}
+        {preview.data && <><p>{preview.data.name} · {preview.data.source} · {preview.data.hours.toLocaleString("fr-FR")} heures utilisées</p>
+          <ul className="list-disc pl-5 text-sm">{preview.data.warnings.map(w => <li key={w}>{w}</li>)}</ul>
+          <p className="text-sm">Les coordonnées proviennent du site enregistré. Les séries seront relues côté serveur au lancement ; aucune fiche n’est modifiée.</p>
+          <Label className="flex items-start gap-2"><input type="checkbox" checked={confirmWeather} onChange={e => setConfirmWeather(e.target.checked)} />Je confirme les conventions horaires et les limites indiquées.</Label>
+          <Label htmlFor="weather-albedo">Albédo constant (hypothèse, 0–1) *</Label><Input id="weather-albedo" value={albedo} onChange={e => setAlbedo(e.target.value)} />
+        </>}
+      </section> : <section className="space-y-3 rounded-lg border p-5">
         <h2 className="font-semibold">1. Série météorologique horaire</h2>
         <p className="text-sm text-muted-foreground">CSV avec colonnes <code>timestamp;ghi;dni;dhi;temp_air;wind_speed</code> (+ <code>albedo</code> facultatif). 8 760 heures, heure locale standard au début de chaque heure (ex. 2023-01-01T00:00:00), 29 février retiré. Unités : W/m², °C, m/s. Cellules vides refusées, jamais remplacées par zéro.</p>
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 text-sm">
@@ -126,7 +148,7 @@ export function PvSimulationForm() {
           <div className="space-y-1"><Label htmlFor="ssrc">Source des séries</Label><Input id="ssrc" value={seriesSource} onChange={(e) => setSeriesSource(e.target.value)} placeholder="ex. station, NASA POWER, PVGIS…" /></div>
         </div>
         {csv && !("albedo" in csv.series) && <div className="max-w-xs space-y-1"><Label htmlFor="alb">Albédo constant (hypothèse, 0–1) *</Label><Input id="alb" value={albedo} onChange={(e) => setAlbedo(e.target.value)} /></div>}
-      </section>
+      </section>}
 
       <section className="space-y-3 rounded-lg border p-5">
         <h2 className="font-semibold">2. Installation (PVWatts v8) — aucune valeur par défaut</h2>
@@ -135,7 +157,7 @@ export function PvSimulationForm() {
             <div key={p.key} className="space-y-1">
               <Label htmlFor={`p-${p.key}`}>{p.label} ({p.unit}) *</Label>
               <div className="flex gap-2">
-                <Input id={`p-${p.key}`} value={values[p.key] ?? ""} onChange={(e) => setValues({ ...values, [p.key]: e.target.value })} />
+                <Input id={`p-${p.key}`} disabled={!!weatherId && (p.key === "latitude" || p.key === "longitude")} value={p.key === "latitude" && preview.data ? (preview.data.latitude ?? "") : p.key === "longitude" && preview.data ? (preview.data.longitude ?? "") : values[p.key] ?? ""} onChange={(e) => setValues({ ...values, [p.key]: e.target.value })} />
                 <select aria-label={`Nature ${p.label}`} className="h-10 rounded-md border bg-background px-2 text-sm" value={natures[p.key] ?? "assumption"} onChange={(e) => setNatures({ ...natures, [p.key]: e.target.value })}>{NATURES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               </div>
               {p.hint && <p className="text-xs text-muted-foreground">{p.hint}</p>}
@@ -145,7 +167,7 @@ export function PvSimulationForm() {
       </section>
 
       {issues.length > 0 && <ul className="list-disc space-y-1 rounded-lg border border-destructive p-4 pl-8 text-sm text-destructive">{issues.map((i) => <li key={i}>{i}</li>)}</ul>}
-      <Button onClick={submit} disabled={busy}>{busy ? "Calcul en cours…" : "Lancer la simulation PV"}</Button>
+      <Button onClick={submit} disabled={busy || (!!weatherId && (!preview.data || !confirmWeather || !weatherEngineReady))}>{busy ? "Calcul en cours…" : "Lancer la simulation PV"}</Button>
     </div>
   );
 }

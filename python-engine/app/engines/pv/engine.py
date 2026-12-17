@@ -16,7 +16,7 @@ import PySAM.Pvwattsv8 as pvwatts
 from app.api.schemas.contract import Issue, ResultValue, SeriesOut, SimulationRequest
 from app.engines.base import EngineOutput
 
-ENGINE_VERSION = "1.0.1"
+ENGINE_VERSION = "1.1.0"
 MODEL = "PVWatts v8 (NREL SAM, via PySAM Pvwattsv8)"
 HOURS = 8760
 
@@ -87,6 +87,13 @@ class PVWattsV8Engine:
                 errors.append(Issue(field=f"input_data.{name}", code="out_of_range", message=f"Valeur hors plage [{lo} ; {hi}] {next(iter(units))}."))
             if name in INTEGER_PARAMS and float(v.value) != int(v.value):
                 errors.append(Issue(field=f"input_data.{name}", code="not_integer", message="Code entier attendu."))
+        offset = req.input_data.get("solar_time_offset_hours")
+        clock = req.assumptions.get("solar_clock_method")
+        if offset is not None or clock is not None:
+            if offset is None or isinstance(offset.value, bool) or not isinstance(offset.value, (int, float)) or not math.isfinite(offset.value) or not 0 <= offset.value < 1 or offset.unit != "h" or offset.nature.value != "external" or not offset.source or clock is None or clock.value != "pvgis_dual_clock_v1" or clock.nature.value != "assumption":
+                errors.append(Issue(field="input_data.solar_time_offset_hours", code="invalid_solar_clock", message="Décalage fournisseur explicite et méthode PVGIS à deux horloges requis."))
+            else:
+                warnings.append(Issue(code="pvgis_clock_unvalidated", message="méthode horaire non validée"))
         ts = req.timeseries
         if ts is None:
             errors.append(Issue(field="timeseries", code="missing_parameter", message="Série météorologique horaire requise."))
@@ -157,10 +164,13 @@ class PVWattsV8Engine:
         assert ts is not None
         stamps = [_parse_ts(t) for t in ts.timestamps]
         p = {k: float(req.input_data[k].value) for k in PARAMS}  # type: ignore[arg-type]
+        solar_offset = req.input_data.get("solar_time_offset_hours")
+        offset_hours = float(solar_offset.value) if solar_offset is not None else 0.0
+        # Energy timestamps and row identity are unchanged. SAM receives the solar instant's minute.
         resource: dict = {
             "lat": p["latitude"], "lon": p["longitude"], "elev": p["elevation"], "tz": ts.utc_offset_hours,
             "year": [s.year for s in stamps], "month": [s.month for s in stamps], "day": [s.day for s in stamps],
-            "hour": [s.hour for s in stamps], "minute": [s.minute for s in stamps],
+            "hour": [s.hour for s in stamps], "minute": [s.minute + offset_hours * 60 for s in stamps],
         }
         for name, (_, _, _, key) in {**SERIES, **OPTIONAL_SERIES}.items():
             if name in ts.series:
@@ -205,9 +215,13 @@ class PVWattsV8Engine:
         annual = sum(hourly_kwh)
         sam_annual = float(m.Outputs.ac_annual)
         warnings: list[Issue] = []
+        if solar_offset is not None:
+            warnings.append(Issue(code="pvgis_clock_unvalidated", message="méthode horaire non validée"))
+        if ts.leap_day_convention == "omit_feb29":
+            warnings.append(Issue(code="leap_day_omitted", message="29 février exclu du calcul ; résultat non utilisable par la batterie."))
         if sam_annual and abs(annual - sam_annual) / sam_annual > 1e-3:
             warnings.append(Issue(code="aggregate_mismatch", message="Écart > 0,1 % entre la somme horaire et le total annuel SAM."))
-        method = MODEL
+        method = MODEL + (" ; méthode horaire non validée" if solar_offset is not None else "")
         results = {
             "annual_ac_energy": ResultValue(value=_sig(annual), unit="kWh", method=f"{method} ; somme des 8760 h"),
             "specific_yield": ResultValue(value=_sig(annual / p["system_capacity"]), unit="kWh/kWc", method=f"{method} ; énergie annuelle / puissance DC"),
@@ -227,7 +241,9 @@ class PVWattsV8Engine:
         meta = {"model": MODEL, "pysam_version": pkg_version("nrel-pysam"), "engine_version": ENGINE_VERSION,
                 "timestamp_convention": ts.timestamp_convention, "utc_offset_hours": ts.utc_offset_hours,
                 "first_timestamp": ts.timestamps[0], "last_timestamp": ts.timestamps[-1],
-                "leap_day_convention": ts.leap_day_convention,
+                "leap_day_convention": ts.leap_day_convention, "solar_time_offset_hours": offset_hours,
+                "solar_clock_method": "pvgis_dual_clock_v1" if solar_offset is not None else None,
+                "scientific_validation": "pending", "battery_compatible": ts.leap_day_convention != "omit_feb29",
                 "daily_dates": list(daily.keys()), "fixed_settings": {"en_snowloss": 0, "bifaciality": 0, "dc_degradation": 0, "analysis_period_years": 1},
                 "significant_figures_aggregates": 3}
         return EngineOutput(results=results, timeseries=series, warnings=warnings, metadata=meta)

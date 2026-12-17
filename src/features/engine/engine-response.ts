@@ -34,6 +34,9 @@ export function assertCompletedResponse(request: SimulationRequest, out: z.infer
     return;
   }
   if (request.engine !== "photovoltaic") return;
+  if (request.input_data["solar_time_offset_hours"]) {
+    if (out.calculation_metadata["solar_time_offset_hours"] !== request.input_data["solar_time_offset_hours"].value || out.calculation_metadata["solar_clock_method"] !== "pvgis_dual_clock_v1" || out.calculation_metadata["scientific_validation"] !== "pending" || !out.warnings.some(w => w.message === "méthode horaire non validée")) throw new Error("Métadonnées du calcul horaire PVGIS incohérentes.");
+  }
   const hourly = ["ac_energy", "ac_power", "dc_power", "poa_irradiance", "cell_temperature"];
   const units = ["kWh", "W", "W", "W/m²", "°C"];
   hourly.forEach((key, i) => {

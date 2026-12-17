@@ -45,6 +45,7 @@ function Results() {
         )}
         {s.status === "completed" && <>
           <p className="rounded-lg border bg-muted/40 p-4 text-sm">Valeurs calculées par {s.engine_version ?? "le moteur scientifique"}. Résultat indicatif : modèle et paramètres à valider par l’ingénieur.</p>
+          {data.pvWeatherSource && data.pvWeatherSource !== "null" && <details className="rounded-lg border p-4 text-sm"><summary>Fiche météo et limites du calcul PV</summary><pre className="mt-3 whitespace-pre-wrap break-words text-xs">{data.pvWeatherSource}</pre></details>}
           {data.cspLimits && <p className="border-l-2 border-primary pl-4 text-sm">{data.cspLimits}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             {scalars.map((r) => <div key={r.result_type} className="rounded-lg border p-4"><p className="text-xs text-muted-foreground">{(data.batterySource ? BATTERY_LABELS[r.result_type] : undefined) ?? (data.biomassSource ? BIOMASS_LABELS[r.result_type] : undefined) ?? WIND_LABELS[r.result_type] ?? CSP_LABELS[r.result_type] ?? LABELS[r.result_type] ?? r.result_type}</p><p className="mt-1 text-2xl font-semibold">{r.value === null ? "Indisponible" : r.value.toLocaleString("fr-FR")} <span className="text-base font-normal">{r.value === null ? "" : r.unit}</span></p><p className="mt-1 text-xs text-muted-foreground">{r.calculation_method}</p></div>)}

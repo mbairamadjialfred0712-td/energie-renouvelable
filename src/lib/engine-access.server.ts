@@ -1,3 +1,4 @@
+import { assertBatteryCalendar } from '@/features/engine/pv-weather';
 /** User-scoped access/read helpers, shared by authenticated engine handlers. */
 export async function assertCanRun(supabase: any, userId: string) {
   const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", userId);
@@ -16,6 +17,7 @@ export async function readSimulationSeries(supabase: any, id: string, resultType
   if (!row || !t?.values?.length) return null;
   const { data: full, error: fullError } = await supabase.from("simulations").select("parameters").eq("id", id).single();
   if (fullError || !full) throw new Error("Lecture des paramètres indisponible.");
+  if (resultType === "series_ac_energy") assertBatteryCalendar((full.parameters as { request?: { timeseries?: { leap_day_convention?: string | null } } } | null)?.request ?? {});
   const ts = (full.parameters as { request?: { timeseries?: { timestamps?: string[]; utc_offset_hours?: number } } } | null)?.request?.timeseries;
   if (!ts?.timestamps?.length || ts.timestamps.length !== t.values.length || typeof ts.utc_offset_hours !== "number") throw new Error("Série enregistrée incomplète : horodatages ou fuseau manquants.");
   return { name: sim.name as string, values: t.values, unit: row.unit as string, timestamps: ts.timestamps, utcOffset: ts.utc_offset_hours };
