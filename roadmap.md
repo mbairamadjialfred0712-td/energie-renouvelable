@@ -125,4 +125,7 @@
 - [x] 12 tests réussis ; session Joël en lecture seule : 1 dossier, 3 fiches météo, 5 simulations, 1 position à confirmer ; recherche Abengourou (3 résultats), ouverture dossier/météo/résultat finance et affichage mobile sans débordement vérifiés. Aucune publication.
 
 ## Raccordement fiche météo → calcul PV — 16/12/2026
-- [ ] Fiches validées uniquement ; PVGIS avec méthode à deux horloges, résultats marqués « méthode horaire non validée » ; années bissextiles sans 29 février, non transmissibles à la batterie.
+- [x] Fiches validées uniquement ; PVGIS avec méthode à deux horloges, résultats marqués « méthode horaire non validée » ; années bissextiles sans 29 février, non transmissibles à la batterie.
+- [x] Accès direct fiche validée → formulaire PV, relecture serveur et snapshots ; calendriers/avertissements et blocage batterie codés. Aperçu vérifié sous le compte de Joël sans modifier les fiches ; moteur PV v1.1.0 confirmé hébergé sur Render.
+- [ ] Premier calcul PVGIS de terrain sauvegardé/relu : attend validation de la fiche Dapaong par Joël et paramètres réels de l’installation ; aucune validation automatique ni simulation synthétique ajoutée en production.
+- [ ] Publication du nouveau parcours sur le site principal : attend l’action Publier ; le déploiement Python Render a déjà été confirmé.

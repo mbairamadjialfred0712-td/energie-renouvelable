@@ -266,9 +266,27 @@ def test_pvgis_dual_clock_preserves_energy_labels(base):
     assert any(w.message == "méthode horaire non validée" for w in out.warnings)
     assert "méthode horaire non validée" in out.results["annual_ac_energy"].method
     assert out.metadata["scientific_validation"] == "pending"
+    control = PVWattsV8Engine().run(SimulationRequest.model_validate(base))
+    assert out.timeseries["poa_irradiance"].values != control.timeseries["poa_irradiance"].values
 
 
 def test_pvgis_offset_requires_explicit_method(base):
     body = copy.deepcopy(base)
     body["input_data"]["solar_time_offset_hours"] = {"value": .1213, "unit": "h", "nature": "external", "source": "test"}
     assert "invalid_solar_clock" in _errors(body)
+
+
+
+def test_leap_year_pv_keeps_energy_labels_and_blocks_battery(base):
+    from datetime import datetime, timedelta
+    body = copy.deepcopy(base)
+    dates = [datetime(2024, 1, 1) + timedelta(hours=i) for i in range(8784)]
+    body["timeseries"]["timestamps"] = [d.isoformat() for d in dates if d.strftime("%m-%d") != "02-29"]
+    body["timeseries"]["leap_day_convention"] = "omit_feb29"
+    req = SimulationRequest.model_validate(body)
+    out = PVWattsV8Engine().run(req)
+    assert req.timeseries.timestamps[1415] == "2024-02-28T23:00:00"
+    assert req.timeseries.timestamps[1416] == "2024-03-01T00:00:00"
+    assert out.metadata["battery_compatible"] is False
+    assert any(w.code == "leap_day_omitted" for w in out.warnings)
+    assert len(out.timeseries["ac_energy"].values) == 8760

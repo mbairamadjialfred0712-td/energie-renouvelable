@@ -74,14 +74,14 @@ export function PvSimulationForm({ weatherId }: { weatherId?: string }) {
     if (offset === null || !Number.isFinite(offset)) errs.push("Décalage UTC requis.");
     const input_data: SimulationRequest["input_data"] = {};
     for (const p of PARAMS) {
-      const v = p.key === "latitude" && preview.data ? (preview.data.latitude ?? "") : p.key === "longitude" && preview.data ? preview.data.longitude : num(values[p.key]);
+      const v = p.key === "latitude" && preview.data ? preview.data.latitude : p.key === "longitude" && preview.data ? preview.data.longitude : num(values[p.key]);
       if (v === null || !Number.isFinite(v)) errs.push(`${p.label} requis.`);
       else input_data[p.key] = { value: v, unit: p.unit, nature: (natures[p.key] ?? "assumption") as "assumption" };
     }
     const assumptions: SimulationRequest["assumptions"] = {};
     if (weatherId || (csv && !("albedo" in csv.series))) {
       const a = num(albedo);
-      if (a === null || !Number.isFinite(a)) errs.push("Albédo requis (aucune colonne albedo dans le fichier).");
+      if (a === null || !Number.isFinite(a)) errs.push("Albédo requis : renseignez une hypothèse constante explicite.");
       else assumptions["albedo"] = { value: a, unit: "-", nature: "assumption" };
     }
     setIssues(errs);
@@ -158,7 +158,7 @@ export function PvSimulationForm({ weatherId }: { weatherId?: string }) {
               <Label htmlFor={`p-${p.key}`}>{p.label} ({p.unit}) *</Label>
               <div className="flex gap-2">
                 <Input id={`p-${p.key}`} disabled={!!weatherId && (p.key === "latitude" || p.key === "longitude")} value={p.key === "latitude" && preview.data ? (preview.data.latitude ?? "") : p.key === "longitude" && preview.data ? (preview.data.longitude ?? "") : values[p.key] ?? ""} onChange={(e) => setValues({ ...values, [p.key]: e.target.value })} />
-                <select aria-label={`Nature ${p.label}`} className="h-10 rounded-md border bg-background px-2 text-sm" value={natures[p.key] ?? "assumption"} onChange={(e) => setNatures({ ...natures, [p.key]: e.target.value })}>{NATURES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                <select aria-label={`Nature ${p.label}`} className="h-10 rounded-md border bg-background px-2 text-sm" disabled={!!weatherId && (p.key === "latitude" || p.key === "longitude")} value={weatherId && (p.key === "latitude" || p.key === "longitude") ? "external" : natures[p.key] ?? "assumption"} onChange={(e) => setNatures({ ...natures, [p.key]: e.target.value })}>{NATURES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               </div>
               {p.hint && <p className="text-xs text-muted-foreground">{p.hint}</p>}
             </div>

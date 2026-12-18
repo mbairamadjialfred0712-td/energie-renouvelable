@@ -21,3 +21,14 @@ describe("PV response boundary (fixtures, not scientific results)", () => {
   it("rejects missing monthly aggregation", () => { const out = reply(); delete out.results["monthly_ac_energy_2023-01"]; expect(() => assertCompletedResponse(request, out, id)).toThrow(); });
   it("rejects nonfinite numbers at schema boundary", () => { const out = reply(); const s = out.timeseries["ac_energy"]; if (s) s.values[0] = Infinity; expect(simulationResponse.safeParse(out).success).toBe(false); });
 });
+describe("PVGIS warning and clock response integrity", () => {
+  const clockRequest: SimulationRequest = { ...request, input_data: { solar_time_offset_hours: { value: .1213, unit: "h", nature: "external", source: "PVGIS fixture" } } };
+  it("rejects a PVGIS reply that omits its clock evidence", () => expect(() => assertCompletedResponse(clockRequest, reply(), id)).toThrow("Métadonnées"));
+  it("accepts only the same solar offset and explicit pending warning", () => {
+    const out = reply(); Object.assign(out.calculation_metadata, { solar_time_offset_hours: .1213, solar_clock_method: "pvgis_dual_clock_v1", scientific_validation: "pending" });
+    out.warnings.push({ code: "pvgis_clock_unvalidated", message: "méthode horaire non validée" });
+    expect(() => assertCompletedResponse(clockRequest, out, id)).not.toThrow();
+    out.calculation_metadata["solar_time_offset_hours"] = 0;
+    expect(() => assertCompletedResponse(clockRequest, out, id)).toThrow("Métadonnées");
+  });
+});
