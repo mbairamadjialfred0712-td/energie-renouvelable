@@ -11,12 +11,13 @@ const ok = (value: string | null | undefined): value is string => !!value && Num
 const date = (value: string | null | undefined) => ok(value) ? new Date(value).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 const dateTime = (value: string | null | undefined) => ok(value) ? new Date(value).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
-const coords = (lat: number | null, lon: number | null) => lat === null || lon === null ? "Coordonnées non renseignées" : `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "O"}`;
+const deg = (v: number) => Math.abs(v).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const coords = (lat: number | null, lon: number | null) => lat === null || lon === null ? "Coordonnées non renseignées" : `${deg(lat)}° ${lat >= 0 ? "N" : "S"} ; ${deg(lon)}° ${lon >= 0 ? "E" : "O"}`;
 type Target = "/geography/reference" | "/geography/weather" | "/projects" | "/simulations" | "/resources";
 const focus = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 function Panel({ title, icon: I, to, label, children }: { title: string; icon: Icon; to: Target; label: string; children: React.ReactNode }) {
-  return <section className="min-w-0 rounded-xl border border-border bg-card p-5 shadow-xs"><div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><h2 className="flex min-w-0 items-center gap-2 font-semibold"><I className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0">{title}</span></h2><Link to={to} className={`flex items-center gap-1.5 rounded text-sm font-medium text-primary hover:underline ${focus}`}>{label}<ArrowRight className="h-4 w-4" /></Link></div>{children}</section>;
+  return <section className="h-full min-w-0 rounded-xl border border-border bg-card p-5 shadow-xs"><div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><h2 className="flex min-w-0 items-center gap-2 font-semibold"><I className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0">{title}</span></h2><Link to={to} className={`flex items-center gap-1.5 rounded text-sm font-medium text-primary hover:underline ${focus}`}>{label}<ArrowRight className="h-4 w-4" /></Link></div>{children}</section>;
 }
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">{children}</p>;
 const pill = (kind: "ok" | "warn" | "info") => kind === "ok" ? "border-success/30 bg-success/10 text-success-foreground" : kind === "warn" ? "border-warning/40 bg-warning/10 text-warning-foreground" : "border-info/30 bg-info/10 text-info";
@@ -63,9 +64,9 @@ function StudyProgress({ data }: { data: Pipeline }) {
     { dot: "bg-muted-foreground/40", label: "Rapport généré", value: "Non disponible" },
   ];
   return <Panel title="État des études" icon={FolderKanban} to="/geography/reference" label="Voir tout">
-    <div className="grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
+    <div className="grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[auto_minmax(0,1fr)]">
       <div className="relative mx-auto h-36 w-36" role="img" aria-label={`${n} dossier(s), dont ${w} avec données météo`}><svg viewBox="0 0 100 100" className="h-full w-full -rotate-90"><circle cx="50" cy="50" r="42" fill="none" strokeWidth="12" className="stroke-muted" />{n > 0 && <circle cx="50" cy="50" r="42" fill="none" strokeWidth="12" strokeDasharray={`${(w / n) * C} ${C}`} className="stroke-primary" />}</svg><div className="absolute inset-0 grid place-content-center text-center"><span className="text-3xl font-semibold tabular-nums">{n}</span><span className="text-xs text-muted-foreground">Dossier(s)</span></div></div>
-      <ul className="space-y-2.5 text-sm">{rows.map((r) => <li key={r.label} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${r.dot}`} /><span>{r.label}</span><span className="tabular-nums text-muted-foreground">{r.value}</span></li>)}</ul>
+      <ul className="space-y-2.5 text-sm">{rows.map((r) => <li key={r.label} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${r.dot}`} /><span className="min-w-0 break-words">{r.label}</span><span className="tabular-nums text-muted-foreground">{r.value}</span></li>)}</ul>
     </div>
     <p className="mt-4 text-xs text-muted-foreground">L’anneau indique la part des dossiers disposant de données météo. Les simulations, rattachées aux projets, sont comptées sans pourcentage.</p>
   </Panel>;
@@ -109,7 +110,7 @@ export function StudyOverview({ data, coverage }: { data: Pipeline; coverage: Co
               <span className={`grid h-9 w-12 place-items-center rounded-md text-[10px] font-bold tracking-wide ${src === "PVGIS" ? "bg-info/10 text-info" : src === "NASA" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}>{src}</span>
               <div className="min-w-0"><p className="break-words text-sm font-medium">{w.siteName ?? w.name} — {kind}</p><p className="break-words text-xs text-muted-foreground">Période : {date(w.period_start)} → {date(w.period_end)} · récupérée le {date(w.retrievedAt ?? w.created_at)}</p></div>
               <div className="flex items-center gap-2 text-right"><div><p className={`text-xs font-medium ${w.status === "validated" ? "text-success-foreground" : w.status === "rejected" ? "text-destructive" : "text-warning-foreground"}`}>{w.status === "validated" ? "Validée" : w.status === "rejected" ? "Rejetée" : w.status === "in_review" ? "À examiner" : "Non validée"}</p><p className="text-xs tabular-nums text-muted-foreground">{w.hours == null ? "heures non lues" : `${fmt(w.hours)} h`}</p></div><ChevronRight className="h-4 w-4 text-muted-foreground" /></div></Link></li>; })}</ul>}
-        <p className="mt-3 text-xs text-muted-foreground">Les années typiques PVGIS ne sont pas raccordées aux calculs PV : leur convention horaire attend une validation scientifique.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Seule une fiche validée peut alimenter une simulation PV. Pour les années typiques PVGIS, la méthode horaire reste non validée scientifiquement et le résultat le signale.</p>
       </Panel>
     </div>
     <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">

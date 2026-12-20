@@ -63,7 +63,7 @@ function Dashboard() {
       <h2 className="mb-1 font-semibold">Couverture territoriale</h2><p className="mb-3 text-xs text-muted-foreground">Référentiel partagé et données de ressources, demande et projets.</p>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
         <Stat label="Pays" value={v(d?.countries)} /><Stat label="Régions" value={v(d?.regions)} /><Stat label="Départements" value={v(d?.departments)} />
-        <Stat label="Localités" value={v(d?.localities)} /><Stat label="Sites d’étude" value={v(d?.sites)} />
+        <Stat label="Localités" value={v(d?.localities)} /><Stat label="Sites du référentiel" value={v(d?.sites)} hint="Sites enregistrés dans Territoires — distincts de vos dossiers de site" />
         <Stat label="Population géolocalisée" value={v(d?.populationGeolocated)} hint="Somme des populations des localités renseignées — ce n'est pas la population nationale" />
       </div>
 
