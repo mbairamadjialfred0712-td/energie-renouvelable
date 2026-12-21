@@ -1,5 +1,9 @@
 # Feuille de route
 
+## PROMPT 30 — QA du tableau de bord (19–21/12/2026)
+- [x] 52 clics, données comparées à la base, 1440/768/390/320 px, états chargement/erreur ; 7 corrections d’interface ; QA_VALIDATION_DASHBOARD_ULTRAPRO.md.
+- [ ] En attente de Joël : anomalies A1–A9 (vue administrateur, note PVGIS figée, contrastes, zones cliquables), état vide et isolation à deux comptes, publication.
+
 ## PROMPT 29 — refonte UltraPro du tableau de bord
 - [x] Accueil, recherche avec exemples, KPI avec chargement/erreur, sites + carte, météo, état des études, couverture, bandeau scientifique, profil dans la navigation ; REFONTE_ULTRAPRO_DASHBOARD.md.
 - [x] Image de référence reçue le 13/12 : mise en page alignée, écarts documentés.
