@@ -41,8 +41,8 @@ function Dashboard() {
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Suivez vos sites, vos ressources et vos études énergétiques.</p>
         </div>
         <div className="flex flex-col gap-3 lg:items-end">
-          <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/projects"><FolderKanban />Mes projets</Link></Button><Button asChild><Link to="/geography/reference"><Plus />Nouvelle étude</Link></Button></div>
-          {last && <p className="flex w-fit items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" />Dernière mise à jour : {new Date(last).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
+          <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/projects"><FolderKanban />{d?.isAdmin ? "Projets" : "Mes projets"}</Link></Button><Button asChild><Link to="/geography/reference"><Plus />Nouvelle étude</Link></Button></div>
+          {last && <p className="flex w-fit items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" />{d?.isAdmin ? "Dernière activité de la plateforme : " : "Dernière mise à jour : "}{new Date(last).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
         </div>
       </header>
       <div className="p-5 sm:p-8 lg:p-10">
@@ -52,14 +52,15 @@ function Dashboard() {
           <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="dashboard-place" aria-label="Rechercher un lieu" className="h-11 bg-background pl-9" value={placeQuery} onChange={(e) => setPlaceQuery(e.target.value)} placeholder="Ville, localité ou pays…" /></div>
           <Button className="h-11 px-6" type="submit" disabled={placeQuery.trim().length < 2}><Search />Rechercher</Button>
         </form>
-        <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground"><span>Exemple :</span>{["Lomé", "Dapaong", "Korhogo", "Cotonou"].map((c, i, all) => <span key={c}><button type="button" onClick={() => search(c)} className="rounded text-foreground underline-offset-2 hover:text-primary hover:underline">{c}</button>{i < all.length - 1 ? "," : ", etc."}</span>)}<span className="basis-full sm:basis-auto">La position trouvée est approximative et se confirme dans le dossier.</span></p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground"><span>Exemple :</span>{["Lomé", "Dapaong", "Korhogo", "Cotonou"].map((c, i, all) => <span key={c}><button type="button" onClick={() => search(c)} className="inline-flex min-h-6 items-center rounded px-0.5 text-foreground underline-offset-2 hover:text-primary hover:underline">{c}</button>{i < all.length - 1 ? "," : ", etc."}</span>)}<span className="basis-full sm:basis-auto">La position trouvée est approximative et se confirme dans le dossier.</span></p>
       </section>
       {error && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4" role="alert"><p className="text-sm text-destructive">Les données du tableau de bord n’ont pas pu être chargées. Vérifiez votre connexion.</p><Button size="sm" variant="outline" onClick={() => void refetch()} disabled={isFetching}><RefreshCw />Réessayer</Button></div>}
-      <StudyIndicators data={d?.pipeline} projects={d?.projects} failed={!!error} />
+      {d?.isAdmin && <p className="mb-4 rounded-lg border border-info/30 bg-info/5 px-4 py-2.5 text-sm text-foreground" role="note">Vue administrateur : les projets, fiches météo et simulations affichés sont ceux de tous les comptes de la plateforme. Les dossiers de site restent uniquement les vôtres.</p>}
+      <StudyIndicators data={d?.pipeline} projects={d?.projects} failed={!!error} admin={d?.isAdmin ?? false} />
       {isLoading && <div className="mb-8 grid gap-6 xl:grid-cols-2" role="status" aria-label="Chargement des dossiers, fiches météo et simulations"><div className="h-56 animate-pulse rounded-lg bg-muted" /><div className="h-56 animate-pulse rounded-lg bg-muted" /></div>}
-      {d && <StudyOverview data={d.pipeline} coverage={d} />}
+      {d && <StudyOverview data={d.pipeline} coverage={d} admin={d.isAdmin} />}
       <aside className="mb-8 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm text-muted-foreground sm:grid-cols-[auto_minmax(0,1fr)_auto]"><ShieldCheck className="h-4 w-4 text-primary" /><p>Les données affichées proviennent de sources documentées. Leur disponibilité ne signifie pas qu’elles sont validées scientifiquement{d ? ` : ${d.pipeline.pendingWeather} fiche(s) météo et ${d.pipeline.toConfirm.length} position(s) restent à valider` : ""}.</p><Link to="/geography/weather" className="col-start-2 flex items-center gap-1.5 font-medium text-primary hover:underline sm:col-start-3">En savoir plus<ArrowRight className="h-4 w-4" /></Link></aside>
-      {d && <StudyDetails data={d.pipeline} />}
+      {d && <StudyDetails data={d.pipeline} admin={d.isAdmin} />}
       <h2 className="mb-1 font-semibold">Couverture territoriale</h2><p className="mb-3 text-xs text-muted-foreground">Référentiel partagé et données de ressources, demande et projets.</p>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
         <Stat label="Pays" value={v(d?.countries)} /><Stat label="Régions" value={v(d?.regions)} /><Stat label="Départements" value={v(d?.departments)} />
@@ -69,14 +70,14 @@ function Dashboard() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <section className="border border-border bg-background p-5">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Ressources</h2><Link to="/resources" className="text-sm text-primary">Ouvrir</Link></div>
+          <div className="flex items-center justify-between"><h2 className="font-semibold">Ressources</h2><Link to="/resources" className="inline-flex min-h-6 items-center rounded px-1 text-sm text-primary hover:underline">Ouvrir</Link></div>
           <p className="mt-1 text-xs text-muted-foreground">{v(d?.resources)} fiche(s) · {v(d?.resourcesValidated)} validée(s) · {v(d?.localitiesWithResources)} localité(s) couvertes</p>
           <ul className="mt-4 space-y-2 text-sm">
             {(["solar", "wind", "biomass", "waste"] as const).map((t) => <li key={t} className="flex justify-between border-b border-border pb-2"><span>{{ solar: "Solaire", wind: "Éolien", biomass: "Biomasse", waste: "Déchets" }[t]}</span><span className="tabular-nums">{v(d?.resourcesByType[t])}</span></li>)}
           </ul>
         </section>
         <section className="border border-border bg-background p-5">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Demande énergétique</h2><Link to="/demand" className="text-sm text-primary">Ouvrir</Link></div>
+          <div className="flex items-center justify-between"><h2 className="font-semibold">Demande énergétique</h2><Link to="/demand" className="inline-flex min-h-6 items-center rounded px-1 text-sm text-primary hover:underline">Ouvrir</Link></div>
           <p className="mt-1 text-xs text-muted-foreground">{v(d?.demands)} enregistrement(s) de demande</p>
           {d && Object.keys(d.demandByStatus).length > 0 && (
             <p className="mt-1 text-xs text-muted-foreground">{Object.entries(d.demandByStatus).map(([s, n]) => `${STATUS_LABELS[s] ?? s} : ${n}`).join(" · ")}</p>
@@ -101,7 +102,7 @@ function Dashboard() {
           <p className="mt-3 text-xs text-muted-foreground">Valeurs mesurées issues des relevés enregistrés ; valeurs estimées calculées depuis l’inventaire d’équipements. Les deux ne sont jamais confondues ni additionnées.</p>
         </section>
         <section className="border border-border bg-background p-5">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Projets</h2><Link to="/projects" className="text-sm text-primary">Ouvrir</Link></div>
+          <div className="flex items-center justify-between"><h2 className="font-semibold">Projets</h2><Link to="/projects" className="inline-flex min-h-6 items-center rounded px-1 text-sm text-primary hover:underline">Ouvrir</Link></div>
           <p className="mt-1 text-xs text-muted-foreground">{v(d?.projects)} projet(s) · {v(d?.simulations)} simulation(s) · {v(d?.scenarios)} scénario(s)</p>
           <ul className="mt-4 space-y-2 text-sm">
             {Object.entries(d?.projectsByStatus ?? {}).map(([s, n]) => <li key={s} className="flex justify-between border-b border-border pb-2"><span>{STATUS[s] ?? s}</span><span className="tabular-nums">{n}</span></li>)}

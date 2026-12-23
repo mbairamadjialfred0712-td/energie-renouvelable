@@ -36,14 +36,18 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
         if (!data || data.length < 500) return rows;
       }
     };
+    // L’identifiant du propriétaire ne quitte pas le serveur : seul « mine » est transmis.
+    const own = ({ owner_id, ...row }: any) => ({ ...row, mine: owner_id === context.userId });
+    const { data: roleRows } = await sb.from("user_roles").select("role").eq("user_id", context.userId);
+    const isAdmin = ((roleRows ?? []) as { role: string }[]).some((r) => r.role === "admin");
     const [dossierRows, weatherRows, simulationRows, projectRows, reportRows, requestRows] = await Promise.all([
       readRows("site_reference_dossiers", "id,name,geography,site_id,created_at,weather_dataset_id,pvgis_request_id,nasa_request_id", "created_at", context.userId),
-      readRows("site_weather_datasets", "id,name,source,status,created_at,site_id,locality_id,period_start,period_end,method:provenance->>method,retrievedAt:provenance->>retrieved_at,study_sites(name)", "created_at", undefined, (w) => {
-        const { study_sites, ...summary } = w;
-        return { ...summary, hours: null as number | null, siteName: study_sites?.name ?? null };
+      readRows("site_weather_datasets", "id,owner_id,name,source,status,created_at,site_id,locality_id,period_start,period_end,method:provenance->>method,retrievedAt:provenance->>retrieved_at,study_sites(name)", "created_at", undefined, (w) => {
+        const { study_sites, owner_id, ...summary } = w;
+        return { ...summary, mine: owner_id === context.userId, hours: null as number | null, siteName: study_sites?.name ?? null };
       }),
-      readRows("simulations", "id,name,status,engine_version,updated_at,created_at,project_id", "updated_at"),
-      readRows("projects", "id,name,status,locality_id,created_at,updated_at,localities(latitude,longitude)", "updated_at"),
+      readRows("simulations", "id,owner_id,name,status,engine_version,updated_at,created_at,project_id", "updated_at", undefined, own),
+      readRows("projects", "id,owner_id,name,status,locality_id,created_at,updated_at,localities(name,latitude,longitude)", "updated_at", undefined, own),
       readRows("reports", "id,title,project_id,generated_at,generated_file_path,created_at", "created_at"),
       readRows("provider_requests", "id,provider,status,retrieved_at", "retrieved_at", context.userId),
     ]);
@@ -83,7 +87,7 @@ export const getDashboardSummary = createServerFn({ method: "GET" })
     const population = (locs ?? []).reduce((sum: number, l: any) => sum + (l.population ? Number(l.population) : 0), 0);
 
     return {
-      pipeline, displayName: (profile?.display_name as string | undefined)?.trim() || null,
+      pipeline, isAdmin, displayName: (profile?.display_name as string | undefined)?.trim() || null,
       localities, simulations, projects, scenarios, resources, countries, sites, regions, departments,
       resourcesByType, resourcesValidated, solar, localitiesWithResources, biomassReferences: biomassReferences ?? 0, resourcePoints,
       demands: (dem ?? []).length, demandBySector, demandByStatus,

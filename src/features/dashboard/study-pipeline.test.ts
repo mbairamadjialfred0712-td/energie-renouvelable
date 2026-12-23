@@ -34,3 +34,13 @@ describe("summarizeStudyPipeline", () => {
     expect(r.activity.map((a) => a.kind)).toEqual(["simulation", "weather", "project"]);
   });
 });
+
+it("sépare la part du compte connecté des totaux visibles par un administrateur et distingue les projets homonymes", () => {
+  const p = (id: string, mine: boolean, created_at: string, locality: string | null) => ({ id, mine, name: "Vérification PV Site Test", created_at, updated_at: created_at, status: "draft", locality_id: locality ? "l1" : null, localities: locality ? { name: locality, latitude: 1, longitude: 1 } : null });
+  const s = summarizeStudyPipeline([], [{ id: "w1", mine: true, name: "W", source: "PVGIS", status: "validated", created_at: "2026-10-01T00:00:00Z" }],
+    [{ id: "s1", mine: true, name: "S", status: "completed", engine_version: null, updated_at: "2026-10-02T00:00:00Z" }, { id: "s2", mine: false, name: "S2", status: "failed", engine_version: null, updated_at: "2026-10-03T00:00:00Z" }],
+    [p("a", true, "2026-09-30T00:00:00Z", "Localité QA"), p("b", false, "2026-12-13T00:00:00Z", null)]);
+  expect(s.own).toEqual({ projects: 1, weather: 1, executedSimulations: 1 });
+  expect(s.executedSimulations).toBe(2);
+  expect(s.recentProjects.map((r) => [r.id, r.mine, r.locality, r.created_at])).toEqual([["b", false, null, "2026-12-13T00:00:00Z"], ["a", true, "Localité QA", "2026-09-30T00:00:00Z"]]);
+});

@@ -1,9 +1,9 @@
 import { readPosition } from "@/features/site-reference/site-position";
 
 type Dossier = { id: string; name: string; geography: unknown; created_at: string; site_id?: string | null; weather_dataset_id: string | null; pvgis_request_id: string | null; nasa_request_id: string | null };
-type Weather = { id: string; name: string; source: string | null; status: string; created_at: string; site_id?: string; locality_id?: string; siteName?: string | null; period_start?: string; period_end?: string; hours?: number | null; method?: string | null; retrievedAt?: string | null };
-type Simulation = { id: string; name: string; status: string; engine_version: string | null; updated_at: string; created_at?: string; project_id?: string | null };
-type Project = { id: string; name: string; created_at: string; updated_at: string; status: string; locality_id: string | null; localities?: { latitude: number | null; longitude: number | null } | null };
+type Weather = { mine?: boolean; id: string; name: string; source: string | null; status: string; created_at: string; site_id?: string; locality_id?: string; siteName?: string | null; period_start?: string; period_end?: string; hours?: number | null; method?: string | null; retrievedAt?: string | null };
+type Simulation = { mine?: boolean; id: string; name: string; status: string; engine_version: string | null; updated_at: string; created_at?: string; project_id?: string | null };
+type Project = { mine?: boolean; id: string; name: string; created_at: string; updated_at: string; status: string; locality_id: string | null; localities?: { name?: string | null; latitude: number | null; longitude: number | null } | null };
 type Report = { id: string; title: string; project_id: string | null; generated_at: string | null; generated_file_path: string | null };
 type Request = { id: string; provider: string; status: string; retrieved_at: string };
 const record = (v: unknown): Record<string, unknown> => v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
@@ -51,7 +51,7 @@ export function summarizeStudyPipeline(dossiers: Dossier[], weather: Weather[], 
     recentSimulations: recent(simulations, (s) => s.updated_at).map(({ id, name, status, updated_at }) => ({ id, name, status, updated_at })),
     recentProjects: recent(projects, (p) => p.updated_at).map((p) => {
       const linked = simulations.filter((s) => s.project_id === p.id);
-      return { id: p.id, name: p.name, status: p.status,
+      return { id: p.id, name: p.name, status: p.status, created_at: p.created_at, mine: p.mine !== false, locality: p.localities?.name ?? null,
         geography: p.localities?.latitude != null && p.localities.longitude != null,
         weather: p.locality_id ? weather.filter((w) => w.locality_id === p.locality_id).length : null,
         prepared: linked.filter((s) => ["draft", "queued", "running"].includes(s.status)).length,
@@ -59,6 +59,8 @@ export function summarizeStudyPipeline(dossiers: Dossier[], weather: Weather[], 
         failed: linked.filter((s) => s.status === "failed").length,
         reports: generated.filter((r) => r.project_id === p.id).length };
     }),
+    /** Part appartenant au compte connecté ; diffère des totaux seulement pour un administrateur. */
+    own: { projects: projects.filter((p) => p.mine !== false).length, weather: weather.filter((w) => w.mine !== false).length, executedSimulations: simulations.filter((s) => s.mine !== false && (s.status === "completed" || s.status === "failed")).length },
     activity: recent(activity, (r) => r.at, 8),
     lastActivity: recent(activity, (r) => r.at, 1)[0]?.at ?? null,
     dossierProgress: { created: dossiers.length, withWeather: dossiers.filter((d) => d.weather_dataset_id || (d.site_id && weather.some((w) => w.site_id === d.site_id))).length },
