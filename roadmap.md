@@ -1,5 +1,9 @@
 # Feuille de route
 
+## PROMPT 31 — validation multi-comptes (22–24/12/2026)
+- [x] Modèle d’accès audité ; isolation Alfred → Joël vérifiée (données et 7 adresses) ; libellés administrateur, homonymes, contrastes, zones cliquables ; VALIDATION_MULTI_COMPTES_DASHBOARD.md.
+- [ ] En attente de Joël : second compte ingénieur de test, visibilité des dossiers par l’administrateur, affichage de la note PVGIS, bouton d’import démographique, publication.
+
 ## PROMPT 30 — QA du tableau de bord (19–21/12/2026)
 - [x] 52 clics, données comparées à la base, 1440/768/390/320 px, états chargement/erreur ; 7 corrections d’interface ; QA_VALIDATION_DASHBOARD_ULTRAPRO.md.
 - [ ] En attente de Joël : anomalies A1–A9 (vue administrateur, note PVGIS figée, contrastes, zones cliquables), état vide et isolation à deux comptes, publication.

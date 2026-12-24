@@ -59,7 +59,7 @@ function Dashboard() {
       <StudyIndicators data={d?.pipeline} projects={d?.projects} failed={!!error} admin={d?.isAdmin ?? false} />
       {isLoading && <div className="mb-8 grid gap-6 xl:grid-cols-2" role="status" aria-label="Chargement des dossiers, fiches météo et simulations"><div className="h-56 animate-pulse rounded-lg bg-muted" /><div className="h-56 animate-pulse rounded-lg bg-muted" /></div>}
       {d && <StudyOverview data={d.pipeline} coverage={d} admin={d.isAdmin} />}
-      <aside className="mb-8 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm text-muted-foreground sm:grid-cols-[auto_minmax(0,1fr)_auto]"><ShieldCheck className="h-4 w-4 text-primary" /><p>Les données affichées proviennent de sources documentées. Leur disponibilité ne signifie pas qu’elles sont validées scientifiquement{d ? ` : ${d.pipeline.pendingWeather} fiche(s) météo et ${d.pipeline.toConfirm.length} position(s) restent à valider` : ""}.</p><Link to="/geography/weather" className="col-start-2 flex items-center gap-1.5 font-medium text-primary hover:underline sm:col-start-3">En savoir plus<ArrowRight className="h-4 w-4" /></Link></aside>
+      <aside className="mb-8 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm text-muted-foreground sm:grid-cols-[auto_minmax(0,1fr)_auto]"><ShieldCheck className="h-4 w-4 text-primary" /><p>Les données affichées proviennent de sources documentées. Leur disponibilité ne signifie pas qu’elles sont validées scientifiquement{d ? ` : ${d.pipeline.pendingWeather} fiche(s) météo et ${d.pipeline.toConfirm.length} position(s) restent à valider` : ""}.</p><Link to="/geography/weather" className="col-start-2 flex min-h-6 items-center gap-1.5 font-medium text-primary hover:underline sm:col-start-3">En savoir plus<ArrowRight className="h-4 w-4" /></Link></aside>
       {d && <StudyDetails data={d.pipeline} admin={d.isAdmin} />}
       <h2 className="mb-1 font-semibold">Couverture territoriale</h2><p className="mb-3 text-xs text-muted-foreground">Référentiel partagé et données de ressources, demande et projets.</p>
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
@@ -107,7 +107,7 @@ function Dashboard() {
           <ul className="mt-4 space-y-2 text-sm">
             {Object.entries(d?.projectsByStatus ?? {}).map(([s, n]) => <li key={s} className="flex justify-between border-b border-border pb-2"><span>{STATUS[s] ?? s}</span><span className="tabular-nums">{n}</span></li>)}
           </ul>
-          {d && d.recentProjects.length > 0 && <div className="mt-4 space-y-1 text-sm">{d.recentProjects.map((p: any) => <Link key={p.id} to="/projects/$id" params={{ id: p.id }} className="block truncate text-primary hover:underline">{p.name}</Link>)}</div>}
+          {d && d.recentProjects.length > 0 && <div className="mt-4 space-y-1 text-sm">{d.recentProjects.map((p: any) => <Link key={p.id} to="/projects/$id" params={{ id: p.id }} className="block min-h-6 truncate py-0.5 text-primary hover:underline">{p.name}</Link>)}</div>}
         </section>
       </div>
 
