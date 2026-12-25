@@ -1,0 +1,135 @@
+# Test final d’isolation multi-comptes — PROMPT 31B
+
+Date : 25 décembre 2026 (UTC). Périmètre : audit en lecture seule de Lovable Cloud et des services de l’application.
+
+## Conclusion exécutive
+
+**L’isolation entre deux comptes ordinaires n’est pas validée.** La préparation révèle un seul compte ordinaire de test autorisé actuellement présent : Alfred. Le second compte temporaire précédemment autorisé n’existe plus dans les résultats de la table des comptes ni dans les profils. Le motif de cette absence n’a pas été recherché et ne peut pas être déduit.
+
+Conformément au §1 du PROMPT 31B, les tests nécessitant ces deux comptes ont été arrêtés avant ouverture de sessions. Aucun autre compte n’a été utilisé à leur place. Aucun compte, jeu de données, rôle ou permission n’a été créé ou modifié.
+
+Les politiques actives, les relations et les contrôles serveur ont été inspectés. Ils décrivent une séparation propriétaire/administrateur, mais cette inspection ne démontre pas le comportement croisé réel A ↔ B.
+
+## 1. Comptes et prérequis constatés
+
+L’autorisation antérieure du compte temporaire était limitée à « Lecture seule uniquement » (message de Joël du 6 décembre 2026). La mémoire de préparation impose des comptes QA explicitement autorisés ; un administrateur n’est pas un substitut à un deuxième utilisateur ordinaire.
+
+| Compte candidat | Identification | Présence actuelle | Rôle | Projets | Sites `study_sites` | Météo | Dossiers de référence |
+|---|---|---|---|---:|---:|---:|---:|
+| A | Alfred, identifiant commençant par `8f07bfd3` | Compte et profil présents | `viewer` | 1 | 0 | 0 | 0 |
+| B | Ancien compte temporaire, identifiant commençant par `8dbc0db6` | Aucun compte ni profil retourné pour cet identifiant | Aucun rôle actuel établi | 0 | 0 | 0 | 0 |
+
+Les quatre inventaires sont des lectures privilégiées de préparation, filtrées sur les deux identifiants autorisés. **Ce ne sont pas des requêtes exécutées avec les droits d’Alfred ou de B.** Les valeurs nulles d’inventaire sont comptées comme zéro ; pour B, elles ne prouvent aucune capacité d’accès puisque le compte est absent.
+
+La première requête d’inventaire utilisait un nom de colonne inexistant (`full_name`) et a échoué sans écriture. La requête corrigée avec `display_name` a fourni les résultats ci-dessus ; l’échec n’a pas été interprété comme une absence de compte.
+
+## 2. Registre des vérifications de préparation
+
+| Test | Compte utilisé | Ressource | Attendu | Obtenu | Preuve technique | Statut |
+|---|---|---|---|---|---|---|
+| PRE-01 | Aucun, lecture d’audit | Compte A | Identifier un compte QA ordinaire autorisé | Alfred présent, rôle viewer | SELECT filtrés sur `auth.users`, `profiles` et `user_roles` | Réussi |
+| PRE-02 | Aucun, lecture d’audit | Compte B | Identifier un second compte QA ordinaire autorisé disponible | Ancien identifiant absent de `auth.users` et `profiles` | SELECT sur les deux identifiants ; seul A est retourné | Échoué — prérequis indisponible |
+| PRE-03 | Aucun, lecture d’audit | Données A | Vérifier les jeux existants sans les créer | 1 projet, 0 site, 0 météo, 0 dossier | Comptages par propriétaire sur les quatre tables | Réussi — inventaire seulement |
+| PRE-04 | Aucun, lecture d’audit | Données B | Vérifier les jeux existants sans les créer | 0 ligne sur les quatre tables pour cet identifiant | Même inventaire filtré | Réussi — inventaire seulement |
+| PRE-05 | Aucun, lecture d’audit | RLS | Lire la configuration sans la modifier | RLS activée sur les huit tables principales inspectées | `pg_class.relrowsecurity = true` | Réussi — configuration seulement |
+| PRE-06 | Aucun, lecture d’audit | Politiques et relations | Décrire les accès et liens actifs | Politiques, fonctions et clés étrangères lues | `pg_policies`, `pg_proc`, `pg_constraint` | Réussi — inspection seulement |
+
+L’échec PRE-02 n’est pas une fuite ni une vulnérabilité démontrée : c’est un blocage de recette.
+
+## 3. Matrice des tests applicatifs demandés
+
+**Aucune session A ou B n’a été ouverte pendant cette intervention.** Les preuves suivantes expliquent la non-exécution ; elles ne sont pas des réponses de l’API sous les comptes concernés.
+
+| Test | Compte utilisé/prévu | Ressource | Résultat attendu | Résultat obtenu | Preuve technique / motif | Statut |
+|---|---|---|---|---|---|---|
+| ISO-A01 | A prévu, non connecté | Dashboard | Uniquement ses données privées et le référentiel partagé | Non exercé | PRE-02 : paire indisponible | Non testé |
+| ISO-A02 | A prévu, non connecté | Son projet | Projet propre lisible | Non exercé | Projet présent à l’inventaire, pas de session applicative | Non testé |
+| ISO-A03 | A prévu, non connecté | Ses sites et dossiers | Ses données présentes lisibles | Non exercé | Aucun site ni dossier A existant | Non testé |
+| ISO-A04 | A prévu, non connecté | Ses fiches météo | Ses fiches présentes lisibles | Non exercé | Aucune fiche A existante | Non testé |
+| ISO-A05 | A prévu, non connecté | Projet de B, route directe et API | Refus ou zéro ligne, aucun contenu B | Non exercé | Compte B absent et aucun projet B | Non testé |
+| ISO-A06 | A prévu, non connecté | Site et dossier de B, routes et API | Refus ou zéro ligne, aucun contenu B | Non exercé | Aucun jeu B disponible | Non testé |
+| ISO-A07 | A prévu, non connecté | Météo de B et données liées | Refus ou zéro ligne, aucun contenu B | Non exercé | Aucun jeu B disponible | Non testé |
+| ISO-B01 | B prévu, non connecté | Dashboard | Uniquement ses données privées et le référentiel partagé | Non exercé | Compte B absent | Non testé |
+| ISO-B02 | B prévu, non connecté | Ses projets | Projets propres lisibles | Non exercé | Compte B absent et aucun projet B | Non testé |
+| ISO-B03 | B prévu, non connecté | Ses sites et dossiers | Ses données présentes lisibles | Non exercé | Compte B absent et aucun jeu B | Non testé |
+| ISO-B04 | B prévu, non connecté | Ses fiches météo | Ses fiches présentes lisibles | Non exercé | Compte B absent et aucun jeu B | Non testé |
+| ISO-B05 | B prévu, non connecté | Projet de A, route directe et API | Refus ou zéro ligne, aucun contenu A | Non exercé | Impossible de connecter B | Non testé |
+| ISO-B06 | B prévu, non connecté | Site et dossier de A, routes et API | Refus ou zéro ligne, aucun contenu A | Non exercé | Impossible de connecter B ; aucun site/dossier A | Non testé |
+| ISO-B07 | B prévu, non connecté | Météo de A et données liées | Refus ou zéro ligne, aucun contenu A | Non exercé | Impossible de connecter B ; aucune météo A | Non testé |
+| ISO-N01 | A et B prévus | Réponses réseau, données sérialisées et contenu navigateur | Aucun identifiant ou contenu privé de l’autre compte | Non exercé | Pas de navigation ni de requête authentifiée croisée | Non testé |
+| ADM-01 | Administrateur prévu, non connecté | Visibilité globale et exceptions privées | Accès conforme aux règles décrites ci-dessous | Règles lues uniquement | Aucun parcours administrateur rejoué | Non testé |
+
+Les essais Alfred → Joël du PROMPT 31 restent des preuves historiques distinctes. Ils n’ont pas été rejoués ici et ne valident pas deux propriétaires ordinaires.
+
+## 4. Politiques RLS actives
+
+RLS activée sur `projects`, `study_sites`, `site_weather_datasets`, `site_reference_dossiers`, `provider_requests`, `simulations`, `simulation_results`, `project_change_history`. `relforcerowsecurity` est faux : cela ne signifie pas que RLS est désactivée, et une lecture privilégiée d’audit n’est pas équivalente à une lecture utilisateur.
+
+| Tables / politique | Règle de lecture constatée | Portée |
+|---|---|---|
+| `projects_access`, `study_sites_access` | `app_private.can_access(owner_id)` | Propriétaire ou administrateur |
+| `weather_read` | `auth.uid() IS NOT NULL AND app_private.can_access(owner_id)` | Propriétaire ou administrateur authentifié |
+| `site_reference_dossiers_read`, `provider_requests_read` | `owner_id = auth.uid()` | Propriétaire uniquement, pas de dérogation admin |
+| `simulations_access`, `simulation_results_access` | `app_private.can_access(owner_id)` | Propriétaire ou administrateur |
+| Historique, champs et pré-analyses de projet | Propriétaire de la ligne et projet dont `owner_id = auth.uid()` | Propriétaire uniquement |
+| Profils et rôles | `id = auth.uid()` / `user_id = auth.uid()` | Informations du compte lui-même |
+
+Fonctions effectivement lues :
+- `can_access` : `auth.uid() = _owner_id OR has_role(auth.uid(), 'admin')`.
+- `has_role` : vérification de la présence du rôle demandé dans `public.user_roles`.
+- `can_write_resource` : administrateur, ou propriétaire disposant du rôle ingénieur.
+
+Ces fonctions sont `SECURITY DEFINER`, avec `search_path` fixé à `public`. Aucune politique, fonction, permission ou attribution de rôle n’a été changée. Les tests d’écriture sont exclus ; une politique `ALL` lue ici ne démontre pas à elle seule les privilèges SQL effectifs d’écriture.
+
+## 5. Relations et services concernés
+
+### Relations confirmées
+
+- Projet → localité ; site → localité.
+- Météo → site et localité.
+- Dossier de référence → site, météo, requête PVGIS et requête NASA.
+- Historique et champs structurés → projet.
+- Simulation → projet, localité et demande ; résultat → simulation.
+
+Les clés étrangères garantissent l’existence de la référence, **pas à elles seules l’égalité des propriétaires**. La lecture dépend encore des politiques de chaque table. Aucune tentative d’association ni modification de lien n’a été effectuée.
+
+### Contrôles serveur lus
+
+| Service | Preuve de code | Limite de la preuve |
+|---|---|---|
+| Authentification commune | `src/integrations/supabase/auth-middleware.ts` exige un Bearer, vérifie les claims et transmet le jeton utilisateur au client de données | Inspection ; aucun jeton A/B exercé |
+| Dashboard | `src/lib/dashboard.functions.ts`, `getDashboardSummary` utilise ce client authentifié ; dossiers et requêtes fournisseur filtrés aussi sur le compte | Inspection ; aucun contenu réseau capturé |
+| Projets | `src/lib/projects.functions.ts`, `listProjects` et `loadProjectRecord` lisent projet et relations avec le client utilisateur ; projet absent → erreur | Inspection ; aucun accès croisé réel |
+| Sites | `src/lib/geography.functions.ts`, liste des sites sous authentification et RLS | Inspection ; aucune route A/B ouverte |
+| Dossiers | `src/lib/site-reference.functions.ts`, `getSiteDossier` appelle `readDossier` ; `src/lib/site-reference.server.ts` filtre dossier et requêtes par propriétaire | Inspection ; pas de preuve dynamique |
+| Météo | `src/lib/weather.functions.ts`, `listWeather` / `getWeather` lisent sous droits utilisateur ; détails et relations soumis à RLS | Inspection ; aucune réponse de détail A/B capturée |
+
+Les chemins de création privilégiés existants n’ont pas été appelés. Aucun fournisseur externe ni moteur scientifique n’a été sollicité.
+
+## 6. Administrateur : périmètre distinct
+
+Un rôle administrateur existe actuellement (identifiant commençant par `ae0ae005`, compte de Joël identifié dans le rapport précédent). Le rôle a été lu, pas modifié.
+
+Selon les politiques inspectées :
+- **Visibilité globale admin** : projets, sites `study_sites`, fiches météo, simulations et résultats, via `can_access`.
+- **Vie privée sans exception admin dans ces règles** : dossiers de référence, requêtes fournisseur, historique, champs structurés et pré-analyses appartenant à d’autres propriétaires ; profils/rôles des autres comptes via leurs politiques de lecture propre.
+- **Dashboard admin** : les projets, météos et simulations peuvent couvrir tous les comptes ; les dossiers et requêtes restent filtrés sur l’administrateur connecté. Le code renvoie `mine` pour distinguer la part personnelle et retire `owner_id` des lignes météo/projet/simulation concernées avant leur retour.
+- **Référentiel partagé** : à distinguer des sites privés. Les politiques du catalogue territorial n’ont pas été réauditées dans ce contrôle ciblé ; le caractère partagé est décrit dans le rapport PROMPT 31, pas revalidé ici.
+
+Cette portée est une conclusion de lecture des règles et du code, non une vérification de l’affichage ou des réponses réseau administrateur aujourd’hui.
+
+## 7. Prérequis précis avant reprise
+
+1. Désigner un second compte QA ordinaire **actuellement existant** et autoriser explicitement son usage en lecture pour cet audit. Ne pas choisir un client réel sans son autorisation, ni le compte administrateur.
+2. Fournir ou faire préparer dans une phase séparément autorisée les jeux distincts A et B : projet, site, fiche météo et dossier, avec leurs identifiants et liens. Alfred n’a actuellement qu’un projet.
+3. Maintenir les rôles actuels pour l’audit. Le rôle viewer permet la recette de lecture de données existantes ; l’audit n’exige pas de promouvoir les comptes. Si leur préparation nécessite des droits supplémentaires, cette décision est séparée et ne fait pas partie du présent mandat.
+4. Confirmer l’accès aux deux sessions. Effectuer ensuite les lectures propres, les routes directes croisées et les requêtes de données avec les vrais jetons respectifs, sans les conserver dans le rapport.
+5. Contrôler aussi les réponses des fonctions serveur, les données initiales sérialisées et le navigateur : un refus visuel seul ne suffit pas. Vérifier que chaque ressource existe et s’ouvre sous son propriétaire avant d’utiliser son identifiant dans un test de refus.
+
+## 8. Niveau de confiance et décision
+
+**Confiance documentaire** : règles d’accès et contrôles des principaux services directement inspectés le 25/12/2026 ; séparation propriétaire/admin explicite et exceptions documentées.
+
+**Confiance expérimentale A ↔ B** : non établie. Zéro test applicatif croisé exécuté dans cette intervention. Aucune affirmation d’absence générale de fuite, de conformité globale ou de validation finale multi-comptes n’est justifiée.
+
+Décision : **recette bloquée par les comptes et jeux de test manquants ; rapport soumis à validation de Joël**. Aucun changement applicatif, aucune suppression, aucune modification de données existantes, de RLS, de rôle ou de moteur ; aucune publication. Seuls ce rapport et la feuille de route ont été enregistrés.

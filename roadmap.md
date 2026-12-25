@@ -1,5 +1,9 @@
 # Feuille de route
 
+## PROMPT 31B — test final d’isolation (25/12/2026)
+- [x] Prérequis, politiques RLS, relations et contrôles serveur inspectés sans mutation ; TEST_FINAL_ISOLATION_MULTI_COMPTES.md livré.
+- [ ] Tests A ↔ B bloqués : Alfred a seulement un projet ; ancien compte temporaire absent des comptes/profils. Attend un second compte QA existant autorisé et des jeux distincts projet/site/météo/dossier pour chacun, préparés hors audit. Aucun test croisé ni publication effectué ; validation de Joël attendue.
+
 ## PROMPT 31 — validation multi-comptes (22–24/12/2026)
 - [x] Modèle d’accès audité ; isolation Alfred → Joël vérifiée (données et 7 adresses) ; libellés administrateur, homonymes, contrastes, zones cliquables ; VALIDATION_MULTI_COMPTES_DASHBOARD.md.
 - [ ] En attente de Joël : second compte ingénieur de test, visibilité des dossiers par l’administrateur, affichage de la note PVGIS, bouton d’import démographique, publication.
