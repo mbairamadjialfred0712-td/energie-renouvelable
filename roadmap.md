@@ -3,7 +3,8 @@
 ## PROMPT 31C — environnement QA (25/12/2026)
 - [x] Instance partagée aperçu/production, compte Alfred et politiques vérifiés ; ENVIRONNEMENT_TEST_MULTI_COMPTES.md livré, aucune création.
 - [x] Joël autorise explicitement le compte B et ses données QA dans l’instance de production le 26/12/2026 ; Alfred reste inchangé.
-- [ ] Création durable B et données : attend une adresse contrôlée et la confirmation par le parcours sécurisé existant ; aucun compte/jeu B créé. Nouveaux jeux A toujours soumis à un accord séparé.
+- [x] Adresse B fournie : teraderz86@gmail.com, distincte du compte Alfred et absente des comptes à la vérification du 26/12.
+- [ ] Création durable B et données : attend l’invitation humaine depuis More → Users → Add user → Send invitation et sa validation ; aucun outil d’invitation durable disponible dans cette session, aucun compte/jeu B créé. Nouveaux jeux A toujours soumis à un accord séparé.
 
 ## PROMPT 31B — test final d’isolation (25/12/2026)
 - [x] Prérequis, politiques RLS, relations et contrôles serveur inspectés sans mutation ; TEST_FINAL_ISOLATION_MULTI_COMPTES.md livré.

@@ -1,7 +1,15 @@
 # Environnement de test multi-comptes — PROMPT 31C
 
 Audit initial : 25 décembre 2026 (UTC). Mise à jour : 26 décembre 2026 (UTC).
-Statut actuel : **production autorisée ; création suspendue à l’adresse contrôlée et à la confirmation du compte B**.
+Statut actuel : **production et adresse B confirmées ; invitation et confirmation du compte B attendues**.
+
+### Adresse B fournie le 26 décembre à 04:31 UTC
+
+Joël a choisi `teraderz86@gmail.com` et déclaré contrôler cette adresse. La lecture ciblée des comptes ne retourne aucune ligne pour celle-ci ; aucun compte B n’a été créé. L’adresse précédemment fournie était celle d’Alfred et n’a pas été réutilisée.
+
+L’invitation doit être envoyée par Joël depuis **More → Users → Add user → Send invitation**, puis acceptée depuis cette messagerie. Ne pas choisir **Create new user**, qui crée un compte déjà confirmé. Aucun outil d’invitation durable n’est disponible dans cette session ; aucune invitation ni aucun email n’a été envoyé par l’agent.
+
+Les mentions d’adresse manquante dans les sections historiques ci-dessous sont dépassées par cette mise à jour. Les créations de ressources et la recette croisée attendent toujours l’existence et la confirmation de B ; aucun rôle, permission, donnée Alfred ou moteur n’a été modifié.
 
 ## Mise à jour — autorisation de Joël du 26 décembre
 
