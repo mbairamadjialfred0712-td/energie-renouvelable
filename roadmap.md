@@ -1,5 +1,9 @@
 # Feuille de route
 
+## PROMPT 31C — environnement QA (25/12/2026)
+- [x] Instance partagée aperçu/production, compte Alfred et politiques vérifiés ; ENVIRONNEMENT_TEST_MULTI_COMPTES.md livré, aucune création.
+- [ ] Attend choix de Joël : projet de test isolé à vérifier, ou autorisation explicite de créations QA en production ; adresse contrôlée et jeux complémentaires A à autoriser séparément. Aucun compte/jeu B créé.
+
 ## PROMPT 31B — test final d’isolation (25/12/2026)
 - [x] Prérequis, politiques RLS, relations et contrôles serveur inspectés sans mutation ; TEST_FINAL_ISOLATION_MULTI_COMPTES.md livré.
 - [ ] Tests A ↔ B bloqués : Alfred a seulement un projet ; ancien compte temporaire absent des comptes/profils. Attend un second compte QA existant autorisé et des jeux distincts projet/site/météo/dossier pour chacun, préparés hors audit. Aucun test croisé ni publication effectué ; validation de Joël attendue.
