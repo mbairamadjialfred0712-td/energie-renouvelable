@@ -2,7 +2,8 @@
 
 ## PROMPT 31C — environnement QA (25/12/2026)
 - [x] Instance partagée aperçu/production, compte Alfred et politiques vérifiés ; ENVIRONNEMENT_TEST_MULTI_COMPTES.md livré, aucune création.
-- [ ] Attend choix de Joël : projet de test isolé à vérifier, ou autorisation explicite de créations QA en production ; adresse contrôlée et jeux complémentaires A à autoriser séparément. Aucun compte/jeu B créé.
+- [x] Joël autorise explicitement le compte B et ses données QA dans l’instance de production le 26/12/2026 ; Alfred reste inchangé.
+- [ ] Création durable B et données : attend une adresse contrôlée et la confirmation par le parcours sécurisé existant ; aucun compte/jeu B créé. Nouveaux jeux A toujours soumis à un accord séparé.
 
 ## PROMPT 31B — test final d’isolation (25/12/2026)
 - [x] Prérequis, politiques RLS, relations et contrôles serveur inspectés sans mutation ; TEST_FINAL_ISOLATION_MULTI_COMPTES.md livré.

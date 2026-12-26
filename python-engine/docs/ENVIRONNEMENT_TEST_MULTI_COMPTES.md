@@ -1,6 +1,38 @@
 # Environnement de test multi-comptes — PROMPT 31C
 
-Date : 25 décembre 2026 (UTC). Statut : **bloqué avant toute création**.
+Audit initial : 25 décembre 2026 (UTC). Mise à jour : 26 décembre 2026 (UTC).
+Statut actuel : **production autorisée ; création suspendue à l’adresse contrôlée et à la confirmation du compte B**.
+
+## Mise à jour — autorisation de Joël du 26 décembre
+
+Joël a choisi « Autoriser en production » : le compte B et ses ressources QA peuvent être créés dans l’instance commune au vrai site et à l’aperçu, potentiellement visibles par l’administrateur. Le blocage lié à la destination est levé. Les sections suivantes conservent l’audit initial et sa décision avant cet accord ; elles ne décrivent pas un refus actuel de production.
+
+### Vérifications et limites actuelles
+
+- Une nouvelle lecture filtrée sur l’adresse souhaitée `qa.multicomptes@energie-renouvelable.test` ne retourne aucun compte. Aucun compte B créé ni identifiant attribué.
+- Le parcours existant `src/routes/register.tsx` utilise l’inscription Auth avec email, mot de passe et redirection vers la connexion ; il affiche la demande de vérification de messagerie lorsqu’aucune session n’est créée. Aucun code ni réglage de ce parcours n’a été modifié.
+- Les réglages Auth hébergés ne sont pas déclarés vérifiés : le code seul ne prouve pas qu’une confirmation est activée. Aucune tentative d’inscription ni aucun email envoyé aujourd’hui.
+- La documentation Cloud prévoit l’ajout par **More → Users → Add user → Send invitation** avec lien sécurisé. L’option **Create new user**, qui crée un compte déjà confirmé, ne sera pas utilisée. Aucun outil de création durable/invitation n’est disponible ici ; la procédure humaine de confirmation sera nécessaire, sans mot de passe dans le chat.
+- Une adresse de test contrôlée par Joël est demandée pour recevoir et valider le lien. L’adresse souhaitée reste un souhait, pas une boîte dont l’existence ou la réception ont été établies.
+- Le schéma des projets, sites, localités et fiches météo a été relu pour préparer leurs relations. La météo exige site et localité ; aucune référence à des données d’un autre compte ne sera utilisée. Les données seront créées seulement après existence et confirmation de B, puis vérification du rôle ordinaire.
+- Aucun compte temporaire déjà confirmé, aucune modification directe des comptes Auth, aucun ajout de rôle ni modification RLS ne seront employés comme raccourci.
+- Alfred et son projet restent inchangés. La préparation de ses sites/météos n’est pas autorisée par la seule décision sur la destination B.
+
+### État des créations et des tests au 26 décembre
+
+| Élément | État |
+|---|---|
+| Destination production pour B | Autorisée explicitement |
+| Adresse contrôlée et confirmation | Attend Joël |
+| Compte B durable ordinaire | Non créé |
+| QA Projet Isolation B | Non créé |
+| QA Site Isolation B | Non créé |
+| Météo DONNÉE DE TEST - NON SCIENTIFIQUE | Non créée |
+| Propriétaires et liens des nouveaux jeux | Non vérifiés, aucun jeu créé |
+| Isolation A ↔ B | Non testée |
+| Publication / calcul scientifique | Aucun |
+
+Le prochain prérequis n’est plus l’autorisation de production, mais l’identité de messagerie contrôlée et la confirmation sécurisée de B. Aucun secret n’a été généré, enregistré dans le rapport ou demandé à Joël.
 
 ## 1. Environnement utilisé
 
