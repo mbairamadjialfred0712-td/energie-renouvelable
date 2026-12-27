@@ -1,7 +1,11 @@
 # Environnement de test multi-comptes — PROMPT 31C
 
 Audit initial : 25 décembre 2026 (UTC). Mise à jour : 26 décembre 2026 (UTC).
-Statut actuel : **production et adresse B confirmées ; invitation et confirmation du compte B attendues**.
+Statut actuel au 27 décembre : **invitation déclarée acceptée ; compte B non retrouvé dans l’application, vérification de sa destination attendue**.
+
+### Reprise du 27 décembre à 05:35 UTC
+
+Joël déclare l’invitation acceptée. Les lectures ciblées des comptes sur `teraderz86@gmail.com`, y compris avec normalisation de l’adresse, retournent zéro ligne dans l’instance commune au site et à l’aperçu. Alfred est toujours présent, confirmé et viewer. Aucun identifiant ni rôle B n’est donc établi et aucun jeu QA B n’a été créé. Les tests croisés sont non réalisés ; la présence de B dans **More → Users de ce projet** est à confirmer avec Joël, sans demander de mot de passe ou de lien secret.
 
 ### Adresse B fournie le 26 décembre à 04:31 UTC
 

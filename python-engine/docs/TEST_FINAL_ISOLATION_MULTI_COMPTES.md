@@ -2,6 +2,21 @@
 
 Date : 25 décembre 2026 (UTC). Périmètre : audit en lecture seule de Lovable Cloud et des services de l’application.
 
+## Reprise du 27 décembre 2026 — invitation déclarée acceptée
+
+Joël déclare avoir accepté l’invitation et demande de reprendre les tests avec B. L’adresse B autorisée est désormais `teraderz86@gmail.com` ; elle ne correspond pas à l’ancien compte temporaire décrit dans l’audit historique ci-dessous.
+
+Les outils et le client sont de nouveau vérifiés comme reliés à l’instance Lovable Cloud commune à l’aperçu et à la production. Deux lectures ciblées de `auth.users` (adresse exacte puis adresse normalisée par trim/lower) ne retournent aucune ligne pour B. La lecture conjointe A/B ne retourne qu’Alfred, confirmé, viewer, avec 1 projet, 0 site, 0 météo et 0 dossier.
+
+| Vérification de reprise | Attendu | Obtenu | Preuve | Statut |
+|---|---|---|---|---|
+| Présence et confirmation B | Un identifiant pour l’adresse autorisée | Aucune ligne | Deux SELECT filtrés sur l’adresse B | Échoué — prérequis absent |
+| Présence A | Alfred ordinaire disponible | Confirmé, viewer, 1 projet | SELECT comptes/profils/rôles et comptages propriétaires | Réussi — inventaire |
+| Session B et lecture de ses ressources | Compte B effectif et données accessibles | Non exercé | Aucun identifiant B retrouvé | Non testé |
+| Lectures croisées A ↔ B, routes et réseau | Refus des données de l’autre propriétaire | Non exercé | Paire indisponible | Non testé |
+
+L’acceptation annoncée est enregistrée comme déclaration utilisateur, pas comme confirmation de la présence d’un compte dans cette application. Sa cause n’est pas établie : aucun autre compte n’est utilisé comme substitut, aucune nouvelle invitation envoyée et aucune donnée créée. Joël est invité à vérifier la présence de l’adresse dans **More → Users de ce projet**. L’isolation reste non validée.
+
 ## Conclusion exécutive
 
 **L’isolation entre deux comptes ordinaires n’est pas validée.** La préparation révèle un seul compte ordinaire de test autorisé actuellement présent : Alfred. Le second compte temporaire précédemment autorisé n’existe plus dans les résultats de la table des comptes ni dans les profils. Le motif de cette absence n’a pas été recherché et ne peut pas être déduit.
