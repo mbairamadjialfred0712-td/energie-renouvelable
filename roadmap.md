@@ -4,11 +4,13 @@
 - [x] Instance partagée aperçu/production, compte Alfred et politiques vérifiés ; ENVIRONNEMENT_TEST_MULTI_COMPTES.md livré, aucune création.
 - [x] Joël autorise explicitement le compte B et ses données QA dans l’instance de production le 26/12/2026 ; Alfred reste inchangé.
 - [x] Adresse B fournie : teraderz86@gmail.com, distincte du compte Alfred et absente des comptes à la vérification du 26/12.
-- [ ] Reprise 27/12 : Joël déclare l’invitation acceptée, mais deux lectures ciblées ne retrouvent pas teraderz86@gmail.com dans les comptes de cette application. Attend vérification de la ligne B dans More → Users de ce projet ; aucun jeu B créé, aucune session croisée exercée. Nouveaux jeux A toujours soumis à un accord séparé.
+- [x] B confirmé retrouvé ; sessions A/B exercées, projet/site QA B créés par leurs formulaires sous B et propriétaires vérifiés ; aucun rôle ni donnée Alfred modifié.
+- [ ] Préparation complète : site A soumis à accord distinct ; météos/dossiers A/B attendent un mécanisme autorisé compatible avec les rôles lecteurs, sans promotion ni contournement.
 
 ## PROMPT 31B — test final d’isolation (25/12/2026)
 - [x] Prérequis, politiques RLS, relations et contrôles serveur inspectés sans mutation ; TEST_FINAL_ISOLATION_MULTI_COMPTES.md livré.
-- [ ] Tests A ↔ B bloqués : Alfred a seulement un projet ; ancien compte temporaire absent des comptes/profils. Attend un second compte QA existant autorisé et des jeux distincts projet/site/météo/dossier pour chacun, préparés hors audit. Aucun test croisé ni publication effectué ; validation de Joël attendue.
+- [x] Projets A ↔ B : lectures propres et refus croisés à l’écran/API réussis ; site B lisible sous B et invisible sous A ; neuf tables privées contrôlées sous chaque session sans ligne étrangère. Rapport actualisé.
+- [ ] Validation complète : site A absent, météo/dossiers A/B absents ; attend préparation autorisée. Réponses sérialisées exhaustives, changement de compte, parcours admin et site publié non vérifiés dans cette reprise.
 
 ## PROMPT 31 — validation multi-comptes (22–24/12/2026)
 - [x] Modèle d’accès audité ; isolation Alfred → Joël vérifiée (données et 7 adresses) ; libellés administrateur, homonymes, contrastes, zones cliquables ; VALIDATION_MULTI_COMPTES_DASHBOARD.md.

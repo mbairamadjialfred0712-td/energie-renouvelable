@@ -1,5 +1,61 @@
 # Test final d’isolation multi-comptes — PROMPT 31B
 
+## Résultat actualisé — reprise avec B confirmé
+
+Cette section remplace les conclusions d’arrêt historiques ci-dessous pour le périmètre effectivement exercé. B est désormais présent : `teraderz86@gmail.com`, profil Tera Derz, UUID `50cff36e-017a-4d07-b8f7-574623033989`. Création du compte enregistrée le 27 décembre 2026 à 05:36:58 UTC et confirmation email à 05:37:09 UTC. Alfred et B ont chacun uniquement le rôle `viewer`, lu directement dans `user_roles`.
+
+**Conclusion : isolation des projets vérifiée dans les deux sens ; site B invisible à Alfred ; isolation météo/dossiers et isolation générale non validées.** Les sessions utilisateur ont réellement été ouvertes sur le navigateur de contrôle à `http://localhost:8080`, qui utilise la même instance Lovable Cloud que la production. Cela ne constitue pas une recette de l’interface du site publié ni du navigateur personnel de Joël.
+
+### Ressources et créations autorisées
+
+| Ressource | Identifiant | Propriétaire | État |
+|---|---|---|---|
+| Projet existant Alfred | `6697a237-7c14-4bd0-9151-0e3249a88c4f` | A `8f07bfd3-17b6-468d-b9f4-8969f39537c2` | Relu sans modification |
+| QA Projet Isolation B | `f8704aa8-436d-4d4a-b226-db937207c858` | B | Créé par le formulaire connecté B, puis relu |
+| QA Site Isolation B | `f1eed56b-1bd0-46be-895d-37134adff2d7` | B | Créé en brouillon par le formulaire connecté B, puis relu |
+
+Les deux créations B sont couvertes par l’autorisation explicite en production du PROMPT 31C. Elles portent la mention **DONNÉE DE TEST - NON SCIENTIFIQUE** ; le projet précise l’absence de simulation. Le site ne contient ni coordonnées, ni localité, ni valeur énergétique inventée. Les liens projet/site/localité/météo ne sont pas établis. Aucun moteur, fournisseur ou pré-analyse IA n’a été appelé. Le compte B n’a pas été créé par l’agent ; il a été retrouvé après confirmation humaine. Aucun compte, rôle, politique ou donnée existante n’a été modifié, aucune suppression ni publication effectuée.
+
+### Matrice expérimentale
+
+| Test | Compte | Ressource | Attendu | Obtenu et preuve | Statut |
+|---|---|---|---|---|---|
+| ID-A | A | Session | Identité Alfred effective | Nom Alfred Mbaïramadji visible sur dashboard | Réussi |
+| ID-B | B | Session | Identité Tera Derz effective | Nom Tera Derz visible sur dashboard | Réussi |
+| DASH-B | B | Dashboard initial | Aucun projet, dossier, météo, simulation d’autrui | État vide projet et simulation vérifié ; neuf lectures API propriétaires sans ligne étrangère | Réussi, avant créations B |
+| DASH-A | A | Dashboard | Pas de projet B | Dashboard chargé, nom du projet B absent | Réussi |
+| OWN-A | A | Projet A | Projet lisible | Titre exact du projet vérifié sur `/projects/<A>` | Réussi |
+| OWN-B | B | Projet B | Projet lisible après création | Titre exact vérifié, identifiant retourné par navigation conservé | Réussi |
+| CROSS-A | A | Projet B | Refus et aucune ligne | Titre « Projet inaccessible » ; API filtrée sur ID B : HTTP 200, `[]` | Réussi |
+| CROSS-B | B | Projet A | Refus et aucune ligne | Titre « Projet inaccessible » ; API filtrée sur ID A : HTTP 200, `[]` | Réussi |
+| LIST-A/B | A puis B | API projets | Seulement le projet du propriétaire | Une ligne chacun, identifiant exact et `owner_id` vérifiés avec leur vrai jeton | Réussi |
+| API-A/B | A puis B | Neuf tables privées | Aucune ligne d’un autre propriétaire | `projects`, `study_sites`, `site_weather_datasets`, `site_reference_dossiers`, `provider_requests`, `simulations`, `simulation_results`, `project_change_history`, `project_data_fields` : chaque ligne retournée vérifiée propriétaire | Réussi, portée limitée aux lignes existantes |
+| SITE-OWN-B | B | Site B | Site propre lisible | Nom visible dans la table et API : une ligne, ID et propriétaire B vérifiés | Réussi |
+| SITE-CROSS-A | A | Site B | Site invisible | Nom absent de la liste ; API ciblée sur ID site B : HTTP 200, `[]` | Réussi |
+| SITE-CROSS-B | B | Site A | Refus d’un site existant A | Aucun site A disponible ; aucune création A autorisée | Non testé |
+| WEATHER-A/B | A et B | Météos propres et croisées | Lecture propre puis refus croisé | Aucune météo A/B ; insertion réservée par politique à `can_write_resource`, rôle viewer insuffisant | Non testé |
+| DOSSIER-A/B | A et B | Dossiers et relations | Lecture propre puis refus croisé | Aucun dossier A/B préparé ; aucun identifiant existant pouvant servir de témoin positif | Non testé |
+| ADMIN | Administrateur | Exceptions de visibilité | Accès conforme aux règles | Règles relues ; aucune session administrateur exercée dans cette reprise | Non testé, inspection seulement |
+| SERIALIZATION | A et B | Réponses serveur et état navigateur exhaustifs | Aucune exposition résiduelle | Refus visuels et API directe contrôlés ; aucune analyse exhaustive des réponses sérialisées ni changement d’identité dans le même onglet | Non testé exhaustivement |
+
+Les lectures API sont réalisées avec les jetons respectifs A/B et la clé publique, jamais avec des privilèges d’audit. Les SELECT d’inventaire et de politiques restent des preuves distinctes. Sur les tables sans ressources A/B, l’absence de ligne étrangère ne prouve pas un refus croisé contre une ressource existante.
+
+### Règles et limites
+
+RLS relue comme activée sur les neuf tables. Politiques relues : projets/sites/simulations/résultats via `can_access(owner_id)` ; météo via authentification et `can_access` ; dossiers/requêtes fournisseur via propriétaire uniquement ; historique/champs via propriétaire et projet appartenant au même utilisateur. Aucun changement de politique n’a été exécuté. Le périmètre admin décrit dans la section 6 historique reste une inspection, pas une validation dynamique actuelle.
+
+Une première tentative du dernier contrôle site A a rencontré la page Connexion car la session de contrôle n’était plus disponible. Elle n’a pas été comptée comme un refus du site B. Après rétablissement de la session, vérification explicite du nom Alfred et nouvelle navigation, le contrôle liste/API a réussi. Aucun délai artificiel ni assertion affaiblie n’a été utilisé.
+
+Preuves de travail : scripts et captures sous `/tmp/browser/isolation-b`, `/tmp/browser/isolation-a`, `/tmp/browser/isolation-b-site`, `/tmp/browser/isolation-a-site` ; ces chemins temporaires ne sont pas des archives durables. Six captures ont été produites pour dashboards/projets, puis deux pour les listes de sites. Les assertions, IDs et résultats nécessaires à la décision sont consignés dans ce rapport ; aucun secret n’y figure.
+
+### Suites restant soumises à autorisation
+
+- Créer un site QA pour Alfred exige son autorisation distincte ; son projet existant reste intact.
+- Préparer des météos et dossiers A/B exige un mécanisme de création autorisé compatible avec les rôles lecteurs actuels, sans promotion ni contournement RLS. Aucune météo fictive ne doit alimenter les moteurs.
+- Rejouer ensuite les témoins positifs et les refus croisés météo/dossiers, ainsi que la recette des réponses serveur et du changement de compte. Aucune validation globale ou publiée n’est acquise aujourd’hui.
+
+## Historique de préparation — conservé pour traçabilité
+
 Date : 25 décembre 2026 (UTC). Périmètre : audit en lecture seule de Lovable Cloud et des services de l’application.
 
 ## Reprise du 27 décembre 2026 — invitation déclarée acceptée

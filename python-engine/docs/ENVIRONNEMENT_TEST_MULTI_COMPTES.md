@@ -1,7 +1,21 @@
 # Environnement de test multi-comptes — PROMPT 31C
 
 Audit initial : 25 décembre 2026 (UTC). Mise à jour : 26 décembre 2026 (UTC).
-Statut actuel au 27 décembre : **invitation déclarée acceptée ; compte B non retrouvé dans l’application, vérification de sa destination attendue**.
+Statut actualisé : **B confirmé et connecté ; projet/site QA B créés et relus ; isolation projets A ↔ B exercée, météo/dossiers restant non testés**.
+
+### Reprise effective après confirmation de la présence de B
+
+Le compte `teraderz86@gmail.com` est retrouvé avec UUID `50cff36e-017a-4d07-b8f7-574623033989`, profil Tera Derz, confirmation email enregistrée le 27 décembre 2026 à 05:37:09 UTC. A et B restent `viewer`, sans nouveau rôle. L’autorisation explicite en production permet les créations B par leurs formulaires existants :
+
+- Projet `QA Projet Isolation B`, ID `f8704aa8-436d-4d4a-b226-db937207c858`.
+- Site `QA Site Isolation B`, ID `f1eed56b-1bd0-46be-895d-37134adff2d7`, brouillon, sans coordonnées ni localité.
+- Les deux portent la mention `DONNÉE DE TEST - NON SCIENTIFIQUE`, ont pour propriétaire B et sont relus sous B. Aucun lien projet/site/localité/météo n’est établi.
+
+Alfred ouvre son projet existant, B ouvre le sien ; les accès projet croisés sont refusés à l’écran et renvoient zéro ligne en API utilisateur. Le site B est lisible sous B, invisible dans la liste et par ID sous Alfred. Les neuf tables privées contrôlées ne renvoient aucune ligne étrangère aux comptes connectés.
+
+Aucun site A n’a été créé : cela attend une autorisation distincte. Aucune météo ni dossier QA créé : les rôles lecteurs et les prérequis de relations empêchent une préparation complète par les chemins autorisés actuels. Aucun privilège n’a été ajouté ni contourné. L’isolation complète météo/dossiers n’est pas validée. Le navigateur testé est celui de contrôle sur le serveur de développement utilisant la même instance Cloud, pas le navigateur personnel ni une recette publiée.
+
+Les sections ci-dessous sont historiques ; leur ancien arrêt pour compte B absent est dépassé. Voir la nouvelle matrice de `TEST_FINAL_ISOLATION_MULTI_COMPTES.md`. Aucun compte, donnée existante, permission ou moteur modifié ; aucune suppression ni publication.
 
 ### Reprise du 27 décembre à 05:35 UTC
 
