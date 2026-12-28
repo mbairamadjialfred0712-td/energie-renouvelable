@@ -4,7 +4,15 @@
 
 Cette section remplace les conclusions d’arrêt historiques ci-dessous pour le périmètre effectivement exercé. B est désormais présent : `teraderz86@gmail.com`, profil Tera Derz, UUID `50cff36e-017a-4d07-b8f7-574623033989`. Création du compte enregistrée le 27 décembre 2026 à 05:36:58 UTC et confirmation email à 05:37:09 UTC. Alfred et B ont chacun uniquement le rôle `viewer`, lu directement dans `user_roles`.
 
-**Conclusion : isolation des projets vérifiée dans les deux sens ; site B invisible à Alfred ; isolation météo/dossiers et isolation générale non validées.** Les sessions utilisateur ont réellement été ouvertes sur le navigateur de contrôle à `http://localhost:8080`, qui utilise la même instance Lovable Cloud que la production. Cela ne constitue pas une recette de l’interface du site publié ni du navigateur personnel de Joël.
+**Conclusion actualisée au 28 décembre 2026 : isolation des projets et des sites vérifiée dans les deux sens ; isolation météo/dossiers et isolation générale non validées.** Les sessions utilisateur ont réellement été ouvertes sur le navigateur de contrôle à `http://localhost:8080`, qui utilise la même instance Lovable Cloud que la production. Cela ne constitue pas une recette de l’interface du site publié ni du navigateur personnel de Joël.
+
+### Complément du 28 décembre — site QA Alfred autorisé
+
+Joël autorise explicitement la création du seul site `QA Site Isolation A`, sans modifier le projet, les rôles ni les données existantes d’Alfred. Le formulaire Sites d’étude a créé sous la session Alfred le site `e4415d99-b218-4b6e-9f2f-da0bc2ff30fa`, en brouillon, avec la mention **DONNÉE DE TEST - NON SCIENTIFIQUE**, sans coordonnées, localité ni valeur énergétique inventée. Son propriétaire et sa relecture ont été vérifiés sous le vrai jeton A ; une lecture d’inventaire indépendante confirme les deux sites et leurs propriétaires distincts. Les deux comptes restent uniquement `viewer`.
+
+Le site A est visible dans la liste d’Alfred, le site B en est absent ; l’API ciblée sur le site B retourne HTTP 200 et `[]`. Sous B, son propre site est visible, le site A absent ; la liste API retourne exactement le site B avec son propriétaire et l’API ciblée sur le site A retourne HTTP 200 et `[]`. Les identités Alfred et Tera Derz ont été vérifiées sur leur dashboard avant chaque navigation. Aucun site privé ne possède ici une page de détail dédiée : les témoins sont la liste applicative `/geography/sites` et la lecture API par identifiant, pas une route de détail inventée.
+
+Les scripts de cette reprise sont `/tmp/browser/isolation-a-create/check.py` et `/tmp/browser/isolation-b-deny-a/check.py`, chacun terminé sans échec et avec une capture de la liste. Aucun moteur, fournisseur, météo, dossier, changement de rôle, suppression ni publication n’a été exécuté. Les résultats des projets restent ceux de la reprise précédente, pas des tests rejoués aujourd’hui.
 
 ### Ressources et créations autorisées
 
@@ -13,6 +21,7 @@ Cette section remplace les conclusions d’arrêt historiques ci-dessous pour le
 | Projet existant Alfred | `6697a237-7c14-4bd0-9151-0e3249a88c4f` | A `8f07bfd3-17b6-468d-b9f4-8969f39537c2` | Relu sans modification |
 | QA Projet Isolation B | `f8704aa8-436d-4d4a-b226-db937207c858` | B | Créé par le formulaire connecté B, puis relu |
 | QA Site Isolation B | `f1eed56b-1bd0-46be-895d-37134adff2d7` | B | Créé en brouillon par le formulaire connecté B, puis relu |
+| QA Site Isolation A | `e4415d99-b218-4b6e-9f2f-da0bc2ff30fa` | A | Créé le 28 décembre sur autorisation distincte, en brouillon, puis relu |
 
 Les deux créations B sont couvertes par l’autorisation explicite en production du PROMPT 31C. Elles portent la mention **DONNÉE DE TEST - NON SCIENTIFIQUE** ; le projet précise l’absence de simulation. Le site ne contient ni coordonnées, ni localité, ni valeur énergétique inventée. Les liens projet/site/localité/météo ne sont pas établis. Aucun moteur, fournisseur ou pré-analyse IA n’a été appelé. Le compte B n’a pas été créé par l’agent ; il a été retrouvé après confirmation humaine. Aucun compte, rôle, politique ou donnée existante n’a été modifié, aucune suppression ni publication effectuée.
 
@@ -31,8 +40,9 @@ Les deux créations B sont couvertes par l’autorisation explicite en productio
 | LIST-A/B | A puis B | API projets | Seulement le projet du propriétaire | Une ligne chacun, identifiant exact et `owner_id` vérifiés avec leur vrai jeton | Réussi |
 | API-A/B | A puis B | Neuf tables privées | Aucune ligne d’un autre propriétaire | `projects`, `study_sites`, `site_weather_datasets`, `site_reference_dossiers`, `provider_requests`, `simulations`, `simulation_results`, `project_change_history`, `project_data_fields` : chaque ligne retournée vérifiée propriétaire | Réussi, portée limitée aux lignes existantes |
 | SITE-OWN-B | B | Site B | Site propre lisible | Nom visible dans la table et API : une ligne, ID et propriétaire B vérifiés | Réussi |
+| SITE-OWN-A | A | Site A | Site propre lisible | Nom visible dans la table et API : une ligne, ID et propriétaire A vérifiés le 28 décembre | Réussi |
 | SITE-CROSS-A | A | Site B | Site invisible | Nom absent de la liste ; API ciblée sur ID site B : HTTP 200, `[]` | Réussi |
-| SITE-CROSS-B | B | Site A | Refus d’un site existant A | Aucun site A disponible ; aucune création A autorisée | Non testé |
+| SITE-CROSS-B | B | Site A | Refus d’un site existant A | Nom absent de la liste B et API ciblée sur l’ID A : HTTP 200, `[]`, le 28 décembre | Réussi |
 | WEATHER-A/B | A et B | Météos propres et croisées | Lecture propre puis refus croisé | Aucune météo A/B ; insertion réservée par politique à `can_write_resource`, rôle viewer insuffisant | Non testé |
 | DOSSIER-A/B | A et B | Dossiers et relations | Lecture propre puis refus croisé | Aucun dossier A/B préparé ; aucun identifiant existant pouvant servir de témoin positif | Non testé |
 | ADMIN | Administrateur | Exceptions de visibilité | Accès conforme aux règles | Règles relues ; aucune session administrateur exercée dans cette reprise | Non testé, inspection seulement |
@@ -50,7 +60,7 @@ Preuves de travail : scripts et captures sous `/tmp/browser/isolation-b`, `/tmp/
 
 ### Suites restant soumises à autorisation
 
-- Créer un site QA pour Alfred exige son autorisation distincte ; son projet existant reste intact.
+- Site QA Alfred autorisé et créé le 28 décembre ; aucune autre création A n’est couverte par cet accord, et son projet existant reste intact.
 - Préparer des météos et dossiers A/B exige un mécanisme de création autorisé compatible avec les rôles lecteurs actuels, sans promotion ni contournement RLS. Aucune météo fictive ne doit alimenter les moteurs.
 - Rejouer ensuite les témoins positifs et les refus croisés météo/dossiers, ainsi que la recette des réponses serveur et du changement de compte. Aucune validation globale ou publiée n’est acquise aujourd’hui.
 

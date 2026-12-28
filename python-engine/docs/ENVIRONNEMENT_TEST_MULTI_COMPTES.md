@@ -1,7 +1,11 @@
 # Environnement de test multi-comptes — PROMPT 31C
 
 Audit initial : 25 décembre 2026 (UTC). Mise à jour : 26 décembre 2026 (UTC).
-Statut actualisé : **B confirmé et connecté ; projet/site QA B créés et relus ; isolation projets A ↔ B exercée, météo/dossiers restant non testés**.
+Statut actualisé au 28 décembre 2026 : **A et B connectés ; sites QA A/B créés et relus ; isolation projets et sites A ↔ B exercée, météo/dossiers restant non testés**.
+
+### Complément du 28 décembre — site QA Alfred
+
+Joël autorise le seul site `QA Site Isolation A`, sans modifier le projet, les rôles ni les données existantes d’Alfred. Création par le formulaire connecté A : ID `e4415d99-b218-4b6e-9f2f-da0bc2ff30fa`, propriétaire `8f07bfd3-17b6-468d-b9f4-8969f39537c2`, statut brouillon, mention `DONNÉE DE TEST - NON SCIENTIFIQUE`, sans coordonnées ni localité. Sous chaque compte, son site propre apparaît et celui de l’autre est absent de la liste ; les API ciblées croisées retournent HTTP 200 et zéro ligne. Les deux comptes restent `viewer` ; aucune permission ni aucun rôle modifié. Les liens projet/site/localité/météo ne sont pas établis. Météos et dossiers restent hors de cette autorisation et non testés. Aucune publication ni simulation.
 
 ### Reprise effective après confirmation de la présence de B
 
@@ -13,7 +17,7 @@ Le compte `teraderz86@gmail.com` est retrouvé avec UUID `50cff36e-017a-4d07-b8f
 
 Alfred ouvre son projet existant, B ouvre le sien ; les accès projet croisés sont refusés à l’écran et renvoient zéro ligne en API utilisateur. Le site B est lisible sous B, invisible dans la liste et par ID sous Alfred. Les neuf tables privées contrôlées ne renvoient aucune ligne étrangère aux comptes connectés.
 
-Aucun site A n’a été créé : cela attend une autorisation distincte. Aucune météo ni dossier QA créé : les rôles lecteurs et les prérequis de relations empêchent une préparation complète par les chemins autorisés actuels. Aucun privilège n’a été ajouté ni contourné. L’isolation complète météo/dossiers n’est pas validée. Le navigateur testé est celui de contrôle sur le serveur de développement utilisant la même instance Cloud, pas le navigateur personnel ni une recette publiée.
+Lors de cette première reprise, aucun site A n’avait été créé ; le complément du 28 décembre ci-dessus lève ce seul prérequis. Aucune météo ni dossier QA créé : les rôles lecteurs et les prérequis de relations empêchent une préparation complète par les chemins autorisés actuels. Aucun privilège n’a été ajouté ni contourné. L’isolation complète météo/dossiers n’est pas validée. Le navigateur testé est celui de contrôle sur le serveur de développement utilisant la même instance Cloud, pas le navigateur personnel ni une recette publiée.
 
 Les sections ci-dessous sont historiques ; leur ancien arrêt pour compte B absent est dépassé. Voir la nouvelle matrice de `TEST_FINAL_ISOLATION_MULTI_COMPTES.md`. Aucun compte, donnée existante, permission ou moteur modifié ; aucune suppression ni publication.
 

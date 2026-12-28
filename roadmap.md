@@ -5,12 +5,14 @@
 - [x] Joël autorise explicitement le compte B et ses données QA dans l’instance de production le 26/12/2026 ; Alfred reste inchangé.
 - [x] Adresse B fournie : teraderz86@gmail.com, distincte du compte Alfred et absente des comptes à la vérification du 26/12.
 - [x] B confirmé retrouvé ; sessions A/B exercées, projet/site QA B créés par leurs formulaires sous B et propriétaires vérifiés ; aucun rôle ni donnée Alfred modifié.
-- [ ] Préparation complète : site A soumis à accord distinct ; météos/dossiers A/B attendent un mécanisme autorisé compatible avec les rôles lecteurs, sans promotion ni contournement.
+- [x] Site QA A autorisé le 28/12, créé par le formulaire connecté Alfred et relu ; aucune donnée existante ni rôle modifié.
+- [ ] Préparation complète : météos/dossiers A/B attendent une autorisation et un mécanisme compatible avec les rôles lecteurs, sans promotion ni contournement.
 
 ## PROMPT 31B — test final d’isolation (25/12/2026)
 - [x] Prérequis, politiques RLS, relations et contrôles serveur inspectés sans mutation ; TEST_FINAL_ISOLATION_MULTI_COMPTES.md livré.
 - [x] Projets A ↔ B : lectures propres et refus croisés à l’écran/API réussis ; site B lisible sous B et invisible sous A ; neuf tables privées contrôlées sous chaque session sans ligne étrangère. Rapport actualisé.
-- [ ] Validation complète : site A absent, météo/dossiers A/B absents ; attend préparation autorisée. Réponses sérialisées exhaustives, changement de compte, parcours admin et site publié non vérifiés dans cette reprise.
+- [x] Sites A ↔ B : témoins propres et refus croisés en liste/API vérifiés sous chaque identité le 28/12 ; rapport actualisé.
+- [ ] Validation complète : météo/dossiers A/B absents ; attend préparation autorisée. Réponses sérialisées exhaustives, changement de compte, parcours admin et site publié non vérifiés dans cette reprise.
 
 ## PROMPT 31 — validation multi-comptes (22–24/12/2026)
 - [x] Modèle d’accès audité ; isolation Alfred → Joël vérifiée (données et 7 adresses) ; libellés administrateur, homonymes, contrastes, zones cliquables ; VALIDATION_MULTI_COMPTES_DASHBOARD.md.
