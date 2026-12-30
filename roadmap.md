@@ -1,5 +1,9 @@
 # Feuille de route
 
+## Fichiers pour essais utilisateur — 30/12/2026
+- [ ] Préparer des CSV météo réels sourcés et un mode d’emploi pour import manuel dans le navigateur, sans écriture métier.
+- [ ] Contrôler les fichiers avec les lecteurs existants et livrer le dossier de test.
+
 ## PHASE 32 — audit de fiabilité géographique (28–29/12/2026)
 - [x] Architecture, données réelles, sources, cartes, coordonnées fournisseurs, moteurs et exports inspectés en lecture seule ; cinq lieux et filtre Dapaong/Togo exercés sans récupération externe ni écriture métier.
 - [x] 56 tests existants réussis ; rapport AUDIT_FIABILITE_GEOGRAPHIQUE_PHASE32.md livré avec douze sections, anomalies G01–G08, précision et limites distinguées. Aucune correction, migration ou publication.
