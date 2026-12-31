@@ -1,5 +1,11 @@
 # Feuille de route
 
+## PHASE 32B — fiabilisation géographique contrôlée
+- [ ] Lot A : snapshots météo, contrôles spatiaux PVGIS/NASA/cache, non-substitution PV et tests ; sans modifier anciens relevés, moteurs ou permissions.
+- [ ] Lot B : diagnostic administratif et filtre avant pagination, sans nouvelle association ni import Cotonou non autorisé.
+- [ ] Lot C : décision d’usage, source effective et préparation des exports, sans validation terrain fictive.
+- [ ] Documents des trois lots et régressions ; validation par Joël avant phase 33, aucune publication.
+
 ## Fichiers pour essais utilisateur — 30/12/2026
 - [x] CSV météo NASA POWER Dapaong 2023 (8 760 h), CSV PV avec conversion horaire explicite, aperçu et fichiers négatifs préparés ; guide navigateur, hypothèses PV et coûts vierges, aucune écriture métier.
 - [x] Lecteurs météo/PV existants : 8 760 h, 0 manquant, 0 trou ; DNI absent refusé, valeur absente conservée. Archive de 12 fichiers et empreintes vérifiées ; aucune simulation lancée, disponibilité moteur et essais utilisateur non vérifiés.
