@@ -24,6 +24,7 @@ export type Database = {
           fields: string[]
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -78,7 +79,7 @@ export type Database = {
           dod_pct: number | null
           energy_kwh: number | null
           eol_capacity_pct: number | null
-          extra: Json
+          extra: NonNullable<Json>
           has_bms: boolean | null
           height_mm: number | null
           id: string
@@ -122,6 +123,7 @@ export type Database = {
           warranty_limits: string | null
           width_mm: number | null
         }
+        ComputedFields: never
         Insert: {
           acquisition_method?: string | null
           application?: string | null
@@ -147,7 +149,7 @@ export type Database = {
           dod_pct?: number | null
           energy_kwh?: number | null
           eol_capacity_pct?: number | null
-          extra?: Json
+          extra?: NonNullable<Json>
           has_bms?: boolean | null
           height_mm?: number | null
           id?: string
@@ -216,7 +218,7 @@ export type Database = {
           dod_pct?: number | null
           energy_kwh?: number | null
           eol_capacity_pct?: number | null
-          extra?: Json
+          extra?: NonNullable<Json>
           has_bms?: boolean | null
           height_mm?: number | null
           id?: string
@@ -288,6 +290,7 @@ export type Database = {
           utm_x: number
           utm_y: number
         }
+        ComputedFields: never
         Insert: {
           coordinate_reference?: string | null
           country: string
@@ -328,7 +331,7 @@ export type Database = {
         Row: {
           acquisition_method: string | null
           annual_quantity_t: number | null
-          availability_levels: Json
+          availability_levels: NonNullable<Json>
           availability_period: string | null
           biomass_status: Database["public"]["Enums"]["solar_status"]
           biomass_type: string
@@ -354,10 +357,11 @@ export type Database = {
           site_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acquisition_method?: string | null
           annual_quantity_t?: number | null
-          availability_levels?: Json
+          availability_levels?: NonNullable<Json>
           availability_period?: string | null
           biomass_status?: Database["public"]["Enums"]["solar_status"]
           biomass_type: string
@@ -386,7 +390,7 @@ export type Database = {
         Update: {
           acquisition_method?: string | null
           annual_quantity_t?: number | null
-          availability_levels?: Json
+          availability_levels?: NonNullable<Json>
           availability_period?: string | null
           biomass_status?: Database["public"]["Enums"]["solar_status"]
           biomass_type?: string
@@ -451,6 +455,7 @@ export type Database = {
           status: Database["public"]["Enums"]["record_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -509,6 +514,7 @@ export type Database = {
           previous_year: number | null
           run_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           country_id: string
@@ -565,6 +571,7 @@ export type Database = {
           status: Database["public"]["Enums"]["record_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           created_at?: string
@@ -619,6 +626,7 @@ export type Database = {
           usage_factor_definition: string | null
           usage_factor_source: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -671,16 +679,17 @@ export type Database = {
         Row: {
           action: string
           actor_id: string | null
-          changes: Json
+          changes: NonNullable<Json>
           created_at: string
           demand_id: string
           id: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           demand_id: string
           id?: string
@@ -689,7 +698,7 @@ export type Database = {
         Update: {
           action?: string
           actor_id?: string | null
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           demand_id?: string
           id?: string
@@ -719,7 +728,7 @@ export type Database = {
           created_by: string | null
           criticality: string | null
           daily_demand_kwh: number | null
-          daily_profile: Json
+          daily_profile: NonNullable<Json>
           data_time_basis: string | null
           demand_profile: Json | null
           demand_status: Database["public"]["Enums"]["solar_status"]
@@ -729,7 +738,7 @@ export type Database = {
           id: string
           locality_id: string
           measured_peak_kw: number | null
-          measurements: Json
+          measurements: NonNullable<Json>
           name: string
           owner_id: string
           peak_power_kw: number | null
@@ -741,12 +750,13 @@ export type Database = {
           site_id: string | null
           source: string | null
           study_year: number | null
-          supply: Json
+          supply: NonNullable<Json>
           updated_at: string
           users_count: number | null
           validation_status: Database["public"]["Enums"]["validation_status"]
           weekday_variation: string | null
         }
+        ComputedFields: never
         Insert: {
           acquisition_method?: string | null
           annual_demand_kwh?: number | null
@@ -760,7 +770,7 @@ export type Database = {
           created_by?: string | null
           criticality?: string | null
           daily_demand_kwh?: number | null
-          daily_profile?: Json
+          daily_profile?: NonNullable<Json>
           data_time_basis?: string | null
           demand_profile?: Json | null
           demand_status?: Database["public"]["Enums"]["solar_status"]
@@ -770,7 +780,7 @@ export type Database = {
           id?: string
           locality_id: string
           measured_peak_kw?: number | null
-          measurements?: Json
+          measurements?: NonNullable<Json>
           name: string
           owner_id?: string
           peak_power_kw?: number | null
@@ -782,7 +792,7 @@ export type Database = {
           site_id?: string | null
           source?: string | null
           study_year?: number | null
-          supply?: Json
+          supply?: NonNullable<Json>
           updated_at?: string
           users_count?: number | null
           validation_status?: Database["public"]["Enums"]["validation_status"]
@@ -801,7 +811,7 @@ export type Database = {
           created_by?: string | null
           criticality?: string | null
           daily_demand_kwh?: number | null
-          daily_profile?: Json
+          daily_profile?: NonNullable<Json>
           data_time_basis?: string | null
           demand_profile?: Json | null
           demand_status?: Database["public"]["Enums"]["solar_status"]
@@ -811,7 +821,7 @@ export type Database = {
           id?: string
           locality_id?: string
           measured_peak_kw?: number | null
-          measurements?: Json
+          measurements?: NonNullable<Json>
           name?: string
           owner_id?: string
           peak_power_kw?: number | null
@@ -823,7 +833,7 @@ export type Database = {
           site_id?: string | null
           source?: string | null
           study_year?: number | null
-          supply?: Json
+          supply?: NonNullable<Json>
           updated_at?: string
           users_count?: number | null
           validation_status?: Database["public"]["Enums"]["validation_status"]
@@ -862,6 +872,7 @@ export type Database = {
           updated_at: string
           validation_status: Database["public"]["Enums"]["validation_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -905,7 +916,7 @@ export type Database = {
       financial_assumptions: {
         Row: {
           annual_opex: number | null
-          assumptions: Json
+          assumptions: NonNullable<Json>
           capex: number | null
           created_at: string
           currency: string
@@ -921,9 +932,10 @@ export type Database = {
           scenario_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           annual_opex?: number | null
-          assumptions?: Json
+          assumptions?: NonNullable<Json>
           capex?: number | null
           created_at?: string
           currency?: string
@@ -941,7 +953,7 @@ export type Database = {
         }
         Update: {
           annual_opex?: number | null
-          assumptions?: Json
+          assumptions?: NonNullable<Json>
           capex?: number | null
           created_at?: string
           currency?: string
@@ -980,19 +992,20 @@ export type Database = {
           calculated_at: string
           created_at: string
           id: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           metric: string
           owner_id: string
           unit: string
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           assumption_id: string
           calculated_at?: string
           created_at?: string
           id?: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           metric: string
           owner_id?: string
@@ -1004,7 +1017,7 @@ export type Database = {
           calculated_at?: string
           created_at?: string
           id?: string
-          input_snapshot?: Json
+          input_snapshot?: NonNullable<Json>
           method?: string
           metric?: string
           owner_id?: string
@@ -1031,6 +1044,7 @@ export type Database = {
           id: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -1078,6 +1092,7 @@ export type Database = {
           validation_status: Database["public"]["Enums"]["validation_status"]
           workflow_step: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           corrected_data?: Json | null
@@ -1154,6 +1169,7 @@ export type Database = {
           status: Database["public"]["Enums"]["record_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           altitude_m?: number | null
           annual_demand_kwh?: number | null
@@ -1215,7 +1231,7 @@ export type Database = {
           finished_at: string | null
           id: string
           kept_other_source_count: number
-          missing_countries: Json
+          missing_countries: NonNullable<Json>
           source: string
           source_last_updated: string | null
           started_at: string
@@ -1225,13 +1241,14 @@ export type Database = {
           unchanged_count: number
           updated_count: number
         }
+        ComputedFields: never
         Insert: {
           countries_total?: number
           error?: string | null
           finished_at?: string | null
           id?: string
           kept_other_source_count?: number
-          missing_countries?: Json
+          missing_countries?: NonNullable<Json>
           source?: string
           source_last_updated?: string | null
           started_at?: string
@@ -1247,7 +1264,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           kept_other_source_count?: number
-          missing_countries?: Json
+          missing_countries?: NonNullable<Json>
           source?: string
           source_last_updated?: string | null
           started_at?: string
@@ -1269,9 +1286,10 @@ export type Database = {
           locale: string
           organization: string | null
           phone: string | null
-          preferences: Json
+          preferences: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -1281,7 +1299,7 @@ export type Database = {
           locale?: string
           organization?: string | null
           phone?: string | null
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -1293,7 +1311,7 @@ export type Database = {
           locale?: string
           organization?: string | null
           phone?: string | null
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -1302,17 +1320,18 @@ export type Database = {
         Row: {
           action: string
           actor_id: string
-          changes: Json
+          changes: NonNullable<Json>
           created_at: string
           id: string
           owner_id: string
           project_id: string
           summary: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           id?: string
           owner_id?: string
@@ -1322,7 +1341,7 @@ export type Database = {
         Update: {
           action?: string
           actor_id?: string
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           id?: string
           owner_id?: string
@@ -1358,6 +1377,7 @@ export type Database = {
           updated_at: string
           value_text: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_period?: string | null
@@ -1409,7 +1429,7 @@ export type Database = {
           created_at: string
           engine_version: string
           id: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           owner_id: string
           production_kwh: number
@@ -1418,11 +1438,12 @@ export type Database = {
           resource_id: string
           technology: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           engine_version: string
           id?: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           owner_id: string
           production_kwh: number
@@ -1435,7 +1456,7 @@ export type Database = {
           created_at?: string
           engine_version?: string
           id?: string
-          input_snapshot?: Json
+          input_snapshot?: NonNullable<Json>
           method?: string
           owner_id?: string
           production_kwh?: number
@@ -1470,8 +1491,9 @@ export type Database = {
           id: string
           owner_id: string
           project_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           action: string
           assumption_id: string
@@ -1480,7 +1502,7 @@ export type Database = {
           id?: string
           owner_id: string
           project_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
         Update: {
           action?: string
@@ -1490,7 +1512,7 @@ export type Database = {
           id?: string
           owner_id?: string
           project_id?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -1516,11 +1538,12 @@ export type Database = {
           owner_id: string
           production_simulation_id: string | null
           project_id: string
-          replacements: Json
+          replacements: NonNullable<Json>
           updated_at: string
           updated_by: string | null
           year_one_production_kwh: number | null
         }
+        ComputedFields: never
         Insert: {
           annual_opex?: number
           capex: number
@@ -1534,7 +1557,7 @@ export type Database = {
           owner_id: string
           production_simulation_id?: string | null
           project_id: string
-          replacements?: Json
+          replacements?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
           year_one_production_kwh?: number | null
@@ -1552,7 +1575,7 @@ export type Database = {
           owner_id?: string
           production_simulation_id?: string | null
           project_id?: string
-          replacements?: Json
+          replacements?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
           year_one_production_kwh?: number | null
@@ -1578,53 +1601,54 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
-          declared_assumptions: Json
+          declared_assumptions: NonNullable<Json>
           error_message: string | null
           gateway_run_id: string | null
           id: string
-          input_snapshot: Json
-          missing_information: Json
+          input_snapshot: NonNullable<Json>
+          missing_information: NonNullable<Json>
           model: string
           owner_id: string
           project_id: string
           requested_by: string
           scope_note: string
           status: Database["public"]["Enums"]["pre_analysis_status"]
-          verification_points: Json
+          verification_points: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
-          declared_assumptions?: Json
+          declared_assumptions?: NonNullable<Json>
           error_message?: string | null
           gateway_run_id?: string | null
           id?: string
-          input_snapshot: Json
-          missing_information?: Json
+          input_snapshot: NonNullable<Json>
+          missing_information?: NonNullable<Json>
           model: string
           owner_id?: string
           project_id: string
           requested_by?: string
           scope_note: string
           status?: Database["public"]["Enums"]["pre_analysis_status"]
-          verification_points?: Json
+          verification_points?: NonNullable<Json>
         }
         Update: {
           completed_at?: string | null
           created_at?: string
-          declared_assumptions?: Json
+          declared_assumptions?: NonNullable<Json>
           error_message?: string | null
           gateway_run_id?: string | null
           id?: string
-          input_snapshot?: Json
-          missing_information?: Json
+          input_snapshot?: NonNullable<Json>
+          missing_information?: NonNullable<Json>
           model?: string
           owner_id?: string
           project_id?: string
           requested_by?: string
           scope_note?: string
           status?: Database["public"]["Enums"]["pre_analysis_status"]
-          verification_points?: Json
+          verification_points?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -1641,7 +1665,7 @@ export type Database = {
           created_at: string
           engine_version: string
           id: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           owner_id: string
           production_kwh: number
@@ -1650,11 +1674,12 @@ export type Database = {
           resource_id: string | null
           settings_snapshot: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           engine_version: string
           id?: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           owner_id: string
           production_kwh: number
@@ -1667,7 +1692,7 @@ export type Database = {
           created_at?: string
           engine_version?: string
           id?: string
-          input_snapshot?: Json
+          input_snapshot?: NonNullable<Json>
           method?: string
           owner_id?: string
           production_kwh?: number
@@ -1702,6 +1727,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -1755,6 +1781,7 @@ export type Database = {
           updated_at: string
           usable_energy_limit_kwh: number | null
         }
+        ComputedFields: never
         Insert: {
           aging_assumption?: string | null
           charge_eff_pct?: number | null
@@ -1830,7 +1857,7 @@ export type Database = {
           description: string | null
           id: string
           locality_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           name: string
           owner_id: string
           start_date: string | null
@@ -1838,12 +1865,13 @@ export type Database = {
           target_date: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
           id?: string
           locality_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           name: string
           owner_id?: string
           start_date?: string | null
@@ -1856,7 +1884,7 @@ export type Database = {
           description?: string | null
           id?: string
           locality_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           name?: string
           owner_id?: string
           start_date?: string | null
@@ -1881,6 +1909,7 @@ export type Database = {
           last_started_at: string
           provider: string
         }
+        ComputedFields: never
         Insert: {
           day?: string
           day_count?: number
@@ -1905,13 +1934,14 @@ export type Database = {
           error: string | null
           id: string
           owner_id: string
-          params: Json
+          params: NonNullable<Json>
           payload: Json | null
           provider: string
           request_url: string | null
           retrieved_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           adapter_version: string
           cache_key: string
@@ -1921,7 +1951,7 @@ export type Database = {
           error?: string | null
           id?: string
           owner_id: string
-          params?: Json
+          params?: NonNullable<Json>
           payload?: Json | null
           provider: string
           request_url?: string | null
@@ -1937,7 +1967,7 @@ export type Database = {
           error?: string | null
           id?: string
           owner_id?: string
-          params?: Json
+          params?: NonNullable<Json>
           payload?: Json | null
           provider?: string
           request_url?: string | null
@@ -1959,6 +1989,7 @@ export type Database = {
           status: Database["public"]["Enums"]["record_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           country_id: string
@@ -2001,12 +2032,13 @@ export type Database = {
           id: string
           owner_id: string
           project_id: string | null
-          sections: Json
-          source_snapshot: Json
+          sections: NonNullable<Json>
+          source_snapshot: NonNullable<Json>
           status: Database["public"]["Enums"]["record_status"]
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           generated_at?: string | null
@@ -2014,8 +2046,8 @@ export type Database = {
           id?: string
           owner_id?: string
           project_id?: string | null
-          sections?: Json
-          source_snapshot?: Json
+          sections?: NonNullable<Json>
+          source_snapshot?: NonNullable<Json>
           status?: Database["public"]["Enums"]["record_status"]
           title: string
           updated_at?: string
@@ -2027,8 +2059,8 @@ export type Database = {
           id?: string
           owner_id?: string
           project_id?: string | null
-          sections?: Json
-          source_snapshot?: Json
+          sections?: NonNullable<Json>
+          source_snapshot?: NonNullable<Json>
           status?: Database["public"]["Enums"]["record_status"]
           title?: string
           updated_at?: string
@@ -2047,53 +2079,54 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
-          declared_assumptions: Json
+          declared_assumptions: NonNullable<Json>
           error_message: string | null
           gateway_run_id: string | null
           id: string
-          input_snapshot: Json
-          missing_information: Json
+          input_snapshot: NonNullable<Json>
+          missing_information: NonNullable<Json>
           model: string
           owner_id: string
           requested_by: string
           resource_id: string
           scope_note: string
           status: Database["public"]["Enums"]["pre_analysis_status"]
-          verification_points: Json
+          verification_points: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
-          declared_assumptions?: Json
+          declared_assumptions?: NonNullable<Json>
           error_message?: string | null
           gateway_run_id?: string | null
           id?: string
-          input_snapshot?: Json
-          missing_information?: Json
+          input_snapshot?: NonNullable<Json>
+          missing_information?: NonNullable<Json>
           model: string
           owner_id: string
           requested_by: string
           resource_id: string
           scope_note?: string
           status?: Database["public"]["Enums"]["pre_analysis_status"]
-          verification_points?: Json
+          verification_points?: NonNullable<Json>
         }
         Update: {
           completed_at?: string | null
           created_at?: string
-          declared_assumptions?: Json
+          declared_assumptions?: NonNullable<Json>
           error_message?: string | null
           gateway_run_id?: string | null
           id?: string
-          input_snapshot?: Json
-          missing_information?: Json
+          input_snapshot?: NonNullable<Json>
+          missing_information?: NonNullable<Json>
           model?: string
           owner_id?: string
           requested_by?: string
           resource_id?: string
           scope_note?: string
           status?: Database["public"]["Enums"]["pre_analysis_status"]
-          verification_points?: Json
+          verification_points?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -2113,6 +2146,7 @@ export type Database = {
           id: string
           target_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -2134,18 +2168,19 @@ export type Database = {
           created_at: string
           id: string
           indicator: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           owner_id: string
           scenario_id: string
           unit: string
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           indicator: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           method: string
           owner_id?: string
           scenario_id: string
@@ -2156,7 +2191,7 @@ export type Database = {
           created_at?: string
           id?: string
           indicator?: string
-          input_snapshot?: Json
+          input_snapshot?: NonNullable<Json>
           method?: string
           owner_id?: string
           scenario_id?: string
@@ -2176,50 +2211,51 @@ export type Database = {
       scenarios: {
         Row: {
           archived: boolean
-          assumptions: Json
+          assumptions: NonNullable<Json>
           battery_config: Json | null
-          constraints: Json
+          constraints: NonNullable<Json>
           created_at: string
           description: string | null
           id: string
           name: string
-          objectives: Json
+          objectives: NonNullable<Json>
           owner_id: string
-          powers: Json
+          powers: NonNullable<Json>
           simulation_id: string | null
-          technologies: Json
+          technologies: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
-          assumptions?: Json
+          assumptions?: NonNullable<Json>
           battery_config?: Json | null
-          constraints?: Json
+          constraints?: NonNullable<Json>
           created_at?: string
           description?: string | null
           id?: string
           name: string
-          objectives?: Json
+          objectives?: NonNullable<Json>
           owner_id?: string
-          powers?: Json
+          powers?: NonNullable<Json>
           simulation_id?: string | null
-          technologies?: Json
+          technologies?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           archived?: boolean
-          assumptions?: Json
+          assumptions?: NonNullable<Json>
           battery_config?: Json | null
-          constraints?: Json
+          constraints?: NonNullable<Json>
           created_at?: string
           description?: string | null
           id?: string
           name?: string
-          objectives?: Json
+          objectives?: NonNullable<Json>
           owner_id?: string
-          powers?: Json
+          powers?: NonNullable<Json>
           simulation_id?: string | null
-          technologies?: Json
+          technologies?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
@@ -2234,46 +2270,47 @@ export type Database = {
       }
       simulation_results: {
         Row: {
-          assumptions_snapshot: Json
+          assumptions_snapshot: NonNullable<Json>
           calculated_at: string
           calculation_method: string
           created_at: string
           id: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           owner_id: string
           result_type: string
           simulation_id: string
-          source_references: Json
+          source_references: NonNullable<Json>
           timeseries: Json | null
           unit: string
           value: number | null
         }
+        ComputedFields: never
         Insert: {
-          assumptions_snapshot: Json
+          assumptions_snapshot: NonNullable<Json>
           calculated_at?: string
           calculation_method: string
           created_at?: string
           id?: string
-          input_snapshot: Json
+          input_snapshot: NonNullable<Json>
           owner_id?: string
           result_type: string
           simulation_id: string
-          source_references?: Json
+          source_references?: NonNullable<Json>
           timeseries?: Json | null
           unit: string
           value?: number | null
         }
         Update: {
-          assumptions_snapshot?: Json
+          assumptions_snapshot?: NonNullable<Json>
           calculated_at?: string
           calculation_method?: string
           created_at?: string
           id?: string
-          input_snapshot?: Json
+          input_snapshot?: NonNullable<Json>
           owner_id?: string
           result_type?: string
           simulation_id?: string
-          source_references?: Json
+          source_references?: NonNullable<Json>
           timeseries?: Json | null
           unit?: string
           value?: number | null
@@ -2295,18 +2332,19 @@ export type Database = {
           id: string
           installed_power_kw: number | null
           owner_id: string
-          parameters: Json
+          parameters: NonNullable<Json>
           simulation_id: string
           technology_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity_kwh?: number | null
           created_at?: string
           id?: string
           installed_power_kw?: number | null
           owner_id?: string
-          parameters?: Json
+          parameters?: NonNullable<Json>
           simulation_id: string
           technology_id: string
           updated_at?: string
@@ -2317,7 +2355,7 @@ export type Database = {
           id?: string
           installed_power_kw?: number | null
           owner_id?: string
-          parameters?: Json
+          parameters?: NonNullable<Json>
           simulation_id?: string
           technology_id?: string
           updated_at?: string
@@ -2341,7 +2379,7 @@ export type Database = {
       }
       simulations: {
         Row: {
-          assumptions: Json
+          assumptions: NonNullable<Json>
           created_at: string
           demand_id: string | null
           description: string | null
@@ -2351,15 +2389,16 @@ export type Database = {
           name: string
           objective: string | null
           owner_id: string
-          parameters: Json
+          parameters: NonNullable<Json>
           period_end: string | null
           period_start: string | null
           project_id: string | null
           status: Database["public"]["Enums"]["simulation_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          assumptions?: Json
+          assumptions?: NonNullable<Json>
           created_at?: string
           demand_id?: string | null
           description?: string | null
@@ -2369,7 +2408,7 @@ export type Database = {
           name: string
           objective?: string | null
           owner_id?: string
-          parameters?: Json
+          parameters?: NonNullable<Json>
           period_end?: string | null
           period_start?: string | null
           project_id?: string | null
@@ -2377,7 +2416,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          assumptions?: Json
+          assumptions?: NonNullable<Json>
           created_at?: string
           demand_id?: string | null
           description?: string | null
@@ -2387,7 +2426,7 @@ export type Database = {
           name?: string
           objective?: string | null
           owner_id?: string
-          parameters?: Json
+          parameters?: NonNullable<Json>
           period_end?: string | null
           period_start?: string | null
           project_id?: string | null
@@ -2421,37 +2460,38 @@ export type Database = {
       site_reference_dossiers: {
         Row: {
           created_at: string
-          geography: Json
+          geography: NonNullable<Json>
           id: string
           name: string
           nasa_request_id: string | null
           owner_id: string
           pvgis_request_id: string | null
-          retrieval_warnings: Json
+          retrieval_warnings: NonNullable<Json>
           site_id: string | null
           weather_dataset_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          geography: Json
+          geography: NonNullable<Json>
           id?: string
           name: string
           nasa_request_id?: string | null
           owner_id: string
           pvgis_request_id?: string | null
-          retrieval_warnings?: Json
+          retrieval_warnings?: NonNullable<Json>
           site_id?: string | null
           weather_dataset_id?: string | null
         }
         Update: {
           created_at?: string
-          geography?: Json
+          geography?: NonNullable<Json>
           id?: string
           name?: string
           nasa_request_id?: string | null
           owner_id?: string
           pvgis_request_id?: string | null
-          retrieval_warnings?: Json
+          retrieval_warnings?: NonNullable<Json>
           site_id?: string | null
           weather_dataset_id?: string | null
         }
@@ -2497,10 +2537,10 @@ export type Database = {
           owner_id: string
           period_end: string
           period_start: string
-          provenance: Json
+          provenance: NonNullable<Json>
           radiation_unit: string
           reference: string
-          samples: Json
+          samples: NonNullable<Json>
           site_id: string
           source: string
           status: Database["public"]["Enums"]["solar_status"]
@@ -2508,6 +2548,7 @@ export type Database = {
           updated_at: string
           wind_height_m: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_nature?: string
@@ -2518,10 +2559,10 @@ export type Database = {
           owner_id: string
           period_end: string
           period_start: string
-          provenance?: Json
+          provenance?: NonNullable<Json>
           radiation_unit: string
           reference?: string
-          samples: Json
+          samples: NonNullable<Json>
           site_id: string
           source: string
           status?: Database["public"]["Enums"]["solar_status"]
@@ -2539,10 +2580,10 @@ export type Database = {
           owner_id?: string
           period_end?: string
           period_start?: string
-          provenance?: Json
+          provenance?: NonNullable<Json>
           radiation_unit?: string
           reference?: string
-          samples?: Json
+          samples?: NonNullable<Json>
           site_id?: string
           source?: string
           status?: Database["public"]["Enums"]["solar_status"]
@@ -2594,6 +2635,7 @@ export type Database = {
           sunshine_unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acquisition_method?: string | null
           annual_irradiation_kwh_m2?: number | null
@@ -2686,6 +2728,7 @@ export type Database = {
           status: Database["public"]["Enums"]["record_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           altitude_m?: number | null
           area_m2?: number | null
@@ -2751,6 +2794,7 @@ export type Database = {
           lifetime_years: number
           technology: string
         }
+        ComputedFields: never
         Insert: {
           conversion_efficiency: number
           created_at?: string
@@ -2778,18 +2822,19 @@ export type Database = {
           active: boolean
           category: string
           code: string
-          configurable_parameters: Json
+          configurable_parameters: NonNullable<Json>
           created_at: string
           description: string
           id: string
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category: string
           code: string
-          configurable_parameters?: Json
+          configurable_parameters?: NonNullable<Json>
           created_at?: string
           description: string
           id?: string
@@ -2800,7 +2845,7 @@ export type Database = {
           active?: boolean
           category?: string
           code?: string
-          configurable_parameters?: Json
+          configurable_parameters?: NonNullable<Json>
           created_at?: string
           description?: string
           id?: string
@@ -2816,6 +2861,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2846,6 +2892,7 @@ export type Database = {
           updated_at: string
           waste_type: string
         }
+        ComputedFields: never
         Insert: {
           annual_quantity_t?: number | null
           calorific_value_mj_kg?: number | null
@@ -2910,6 +2957,7 @@ export type Database = {
           updated_at: string
           wind_status: Database["public"]["Enums"]["solar_status"]
         }
+        ComputedFields: never
         Insert: {
           acquisition_method?: string | null
           air_density_kg_m3?: number | null
