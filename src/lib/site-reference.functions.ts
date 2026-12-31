@@ -33,7 +33,7 @@ export const createSiteDossier = createServerFn({ method: "POST" }).middleware([
     latitude: position.latitude, longitude: position.longitude, originalLatitude: selected.latitude, originalLongitude: selected.longitude, correctionNote: data.correctionNote,
     positionConfirmed: position.confirmed, confirmedBy: position.confirmedBy, confirmedAt: position.confirmedAt, position,
     parentDossierId: parent?.id ?? null, rootDossierId: parent ? parent.geography.rootDossierId ?? parent.id : null, revision: parent ? (parent.geography.revision ?? 1) + 1 : 1 };
-  const { data: d, error } = await supabaseAdmin.from("site_reference_dossiers").insert({ owner_id: context.userId, name: data.name, geography: geography as unknown as Json }).select("id").single();
+  const { data: d, error } = await supabaseAdmin.from("site_reference_dossiers").insert({ owner_id: context.userId, name: data.name, geography: geography as unknown as NonNullable<Json> }).select("id").single();
   if (error || !d) throw new Error("Le dossier de site n’a pas pu être créé.");
   const warnings: string[] = [];
   const { retrievePvgis } = await import("./providers/pvgis.server"); const { retrieveNasa } = await import("./providers/nasa.server");

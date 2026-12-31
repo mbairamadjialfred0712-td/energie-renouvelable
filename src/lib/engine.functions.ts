@@ -142,12 +142,12 @@ const runEngine = createServerFn({ method: "POST" }).middleware([requireSupabase
       project_id: data.project_id ?? null, locality_id: data.locality_id ?? null,
       period_start: ts?.timestamps[0]?.slice(0, 10) ?? (data.request.engine === "biomass" ? String(data.request.input_data["period_start"]?.value) : null), period_end: ts?.timestamps.at(-1)?.slice(0, 10) ?? (data.request.engine === "biomass" ? String(data.request.input_data["period_end"]?.value) : null),
       objective, status: "running",
-      parameters: { request: data.request, source_snapshot: sourceSnapshot } as unknown as Json, assumptions: data.request.assumptions as unknown as Json,
+      parameters: { request: data.request, source_snapshot: sourceSnapshot } as unknown as NonNullable<Json>, assumptions: data.request.assumptions as unknown as NonNullable<Json>,
     }).select("id").single();
     if (error || !sim) throw new Error("La simulation n’a pas pu être créée.");
     type Detail = { field?: string | null; code: string; message: string };
     const fail = async (message: string, details: Detail[] = []) => {
-      const saved = await supabaseAdmin.from("simulations").update({ status: "failed", parameters: { request: data.request, source_snapshot: sourceSnapshot, error: { message, details } } as unknown as Json }).eq("id", sim.id).eq("owner_id", context.userId).select("id").single();
+      const saved = await supabaseAdmin.from("simulations").update({ status: "failed", parameters: { request: data.request, source_snapshot: sourceSnapshot, error: { message, details } } as unknown as NonNullable<Json> }).eq("id", sim.id).eq("owner_id", context.userId).select("id").single();
       if (saved.error || !saved.data) throw new Error("Échec du calcul ; son statut n’a pas pu être enregistré. Aucun succès confirmé.");
       return { id: sim.id as string, status: "failed" as const, message, details };
     };
@@ -157,10 +157,10 @@ const runEngine = createServerFn({ method: "POST" }).middleware([requireSupabase
       if (!v.valid) return await fail("Données refusées par le moteur.", v.validation_errors.map((e) => ({ field: e.field ?? null, code: e.code, message: e.message })));
       const out = await callEngine("/simulations", simulationResponse, { method: "POST", body: { ...data.request, simulation_id: sim.id }, auth: true, timeoutMs: 60_000 });
       assertCompletedResponse(data.request, out, sim.id);
-      const snapshot = { schema_version: out.schema_version, engine_version: out.engine_version, metadata: { ...out.calculation_metadata, completed_at: out.completed_at }, warnings: out.warnings } as unknown as Json;
+      const snapshot = { schema_version: out.schema_version, engine_version: out.engine_version, metadata: { ...out.calculation_metadata, completed_at: out.completed_at }, warnings: out.warnings } as unknown as NonNullable<Json>;
       const rows = [
-        ...Object.entries(out.results).map(([k, r]) => ({ owner_id: context.userId, simulation_id: sim.id, result_type: k, value: r.value, unit: r.unit, calculation_method: r.method, input_snapshot: snapshot, assumptions_snapshot: data.request.assumptions as unknown as Json, source_references: data.request.source_references as unknown as Json })),
-        ...Object.entries(out.timeseries).map(([k, s]) => ({ owner_id: context.userId, simulation_id: sim.id, result_type: `series_${k}`, value: null, unit: s.unit, timeseries: { values: s.values, timestamps_ref: "parameters.request.timeseries.timestamps" } as unknown as Json, calculation_method: s.method, input_snapshot: snapshot, assumptions_snapshot: data.request.assumptions as unknown as Json, source_references: data.request.source_references as unknown as Json })),
+        ...Object.entries(out.results).map(([k, r]) => ({ owner_id: context.userId, simulation_id: sim.id, result_type: k, value: r.value, unit: r.unit, calculation_method: r.method, input_snapshot: snapshot, assumptions_snapshot: data.request.assumptions as unknown as NonNullable<Json>, source_references: data.request.source_references as unknown as NonNullable<Json> })),
+        ...Object.entries(out.timeseries).map(([k, s]) => ({ owner_id: context.userId, simulation_id: sim.id, result_type: `series_${k}`, value: null, unit: s.unit, timeseries: { values: s.values, timestamps_ref: "parameters.request.timeseries.timestamps" } as unknown as NonNullable<Json>, calculation_method: s.method, input_snapshot: snapshot, assumptions_snapshot: data.request.assumptions as unknown as NonNullable<Json>, source_references: data.request.source_references as unknown as NonNullable<Json> })),
       ];
       const ins = await supabaseAdmin.from("simulation_results").insert(rows);
       if (ins.error) return await fail("Résultats non enregistrés : la simulation est marquée en échec.");

@@ -1,8 +1,8 @@
 # Feuille de route
 
 ## Fichiers pour essais utilisateur — 30/12/2026
-- [ ] Préparer des CSV météo réels sourcés et un mode d’emploi pour import manuel dans le navigateur, sans écriture métier.
-- [ ] Contrôler les fichiers avec les lecteurs existants et livrer le dossier de test.
+- [x] CSV météo NASA POWER Dapaong 2023 (8 760 h), CSV PV avec conversion horaire explicite, aperçu et fichiers négatifs préparés ; guide navigateur, hypothèses PV et coûts vierges, aucune écriture métier.
+- [x] Lecteurs météo/PV existants : 8 760 h, 0 manquant, 0 trou ; DNI absent refusé, valeur absente conservée. Archive de 12 fichiers et empreintes vérifiées ; aucune simulation lancée, disponibilité moteur et essais utilisateur non vérifiés.
 
 ## PHASE 32 — audit de fiabilité géographique (28–29/12/2026)
 - [x] Architecture, données réelles, sources, cartes, coordonnées fournisseurs, moteurs et exports inspectés en lecture seule ; cinq lieux et filtre Dapaong/Togo exercés sans récupération externe ni écriture métier.

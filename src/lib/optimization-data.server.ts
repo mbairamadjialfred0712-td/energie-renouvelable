@@ -61,8 +61,8 @@ export async function persistOptimization(admin: SupabaseClient<Database>, userI
   // One INSERT holds the complete input/output snapshot; no partial result finalization.
   const saved = await admin.from("simulations").insert({ owner_id: userId, project_id: prepared.projectId, locality_id: prepared.localityId,
     name: `Optimisation — ${prepared.name}`.slice(0, 200), objective: "Minimiser énergie non servie — candidats batterie enregistrés", status: prepared.report.status === "completed" ? "completed" : "failed", engine_version: prepared.report.version,
-    parameters: { kind: "stored_battery_optimization", config_id: prepared.configId, revision: prepared.revision, problem: prepared.problem, report: prepared.report, source_snapshot: prepared.sourceSnapshot, started_at: startedAt, finished_at: finishedAt } as unknown as Json,
-    assumptions: { initial_policy: prepared.problem.initialPolicy, terminal_policy: prepared.problem.terminalPolicy } as Json,
+    parameters: { kind: "stored_battery_optimization", config_id: prepared.configId, revision: prepared.revision, problem: prepared.problem, report: prepared.report, source_snapshot: prepared.sourceSnapshot, started_at: startedAt, finished_at: finishedAt } as unknown as NonNullable<Json>,
+    assumptions: { initial_policy: prepared.problem.initialPolicy, terminal_policy: prepared.problem.terminalPolicy } as NonNullable<Json>,
   }).select("id,parameters,status").single();
   if (saved.error || !saved.data) throw new Error("Optimisation non enregistrée ; aucun succès confirmé.");
   return saved.data.id;

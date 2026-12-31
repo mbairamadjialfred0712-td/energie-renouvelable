@@ -40,9 +40,9 @@ export const saveHybridConfiguration = createServerFn({ method: "POST" }).middle
     const at = new Date().toISOString();
     const history = [...(previous?.history ?? []), { at, actor: context.userId, config: data }];
     const payload = { name: data.name, description: data.description, technologies: data.components.map(c => c.technology),
-      objectives: { kind: "hybrid_preparation", modelVersion: HYBRID_VERSION, config: data, history } as unknown as Json,
-      powers: data.components.map(c => ({ technology: c.technology, value: c.power, unit: c.powerUnit, source: c.parameterSource })) as unknown as Json,
-      assumptions: { text: data.assumptions } as Json, constraints: { text: data.constraints } as Json, updated_at: at };
+      objectives: { kind: "hybrid_preparation", modelVersion: HYBRID_VERSION, config: data, history } as unknown as NonNullable<Json>,
+      powers: data.components.map(c => ({ technology: c.technology, value: c.power, unit: c.powerUnit, source: c.parameterSource })) as unknown as NonNullable<Json>,
+      assumptions: { text: data.assumptions } as NonNullable<Json>, constraints: { text: data.constraints } as NonNullable<Json>, updated_at: at };
     const saved = data.id && current?.data ? await context.supabase.from("scenarios").update(payload).eq("id", data.id).eq("updated_at", current.data.updated_at).select("id").maybeSingle()
       : await context.supabase.from("scenarios").insert({ ...payload, owner_id: context.userId }).select("id").single();
     if (saved.error || !saved.data) throw new Error("Configuration non enregistrée ou modifiée simultanément ; rechargez avant de réessayer.");
