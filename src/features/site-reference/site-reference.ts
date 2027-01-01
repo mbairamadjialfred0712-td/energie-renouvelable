@@ -1,7 +1,8 @@
 /** Référentiel automatique de site — fonctions pures (aucun appel réseau, aucune donnée inventée). */
 import { z } from "zod";
-export const PVGIS_ADAPTER = "pvgis-tmy-5.3/1.0.0";
-export const NASA_ADAPTER = "nasa-power-hourly/1.0.0";
+import { providerPoint, providerSpatialCheck, type GeographicPoint } from "@/features/weather/weather-geography";
+export const PVGIS_ADAPTER = "pvgis-tmy-5.3/1.1.0";
+export const NASA_ADAPTER = "nasa-power-hourly/1.1.0";
 export const NOMINATIM_ADAPTER = "nominatim-search/1.0.0";
 /** Année de référence conventionnelle non bissextile utilisée pour libeller une année type. */
 export const REFERENCE_YEAR = 2023;
@@ -35,7 +36,7 @@ export function analyzeHourly(timestamps: string[]): CalendarReport {
 }
 
 export type PvgisRow = { raw_time: string; timestamp: string; ghi: number | null; dni: number | null; dhi: number | null; temp_air: number | null; wind_speed: number | null };
-export type PvgisTmy = { rows: PvgisRow[]; elevation: number | null; radiationDb: string; meteoDb: string; yearMin: number; yearMax: number; irradianceTimeOffset: number | null; monthsSelected: { month: number; year: number }[] };
+export type PvgisTmy = { rows: PvgisRow[]; elevation: number | null; radiationDb: string; meteoDb: string; yearMin: number; yearMax: number; irradianceTimeOffset: number | null; monthsSelected: { month: number; year: number }[]; returnedPoint: GeographicPoint; spatialCheck: ReturnType<typeof providerSpatialCheck> | null };
 
 const num = (v: unknown) => { if (v === null || v === undefined) return null; if (typeof v !== "number" || !Number.isFinite(v)) throw new Error("Valeur fournisseur non numérique."); return v; };
 const pvgisSchema = z.object({
@@ -50,7 +51,8 @@ const pvgisSchema = z.object({
  * sont conservés dans raw_time ; le libellé canonique reprend mois/jour/heure UTC dans l’année de référence non
  * bissextile. Aucune valeur n’est décalée, interpolée ni remplacée. Toute anomalie est refusée.
  */
-export function parsePvgisTmy(payload: unknown): PvgisTmy {
+export function parsePvgisTmy(payload: unknown, requested?: GeographicPoint): PvgisTmy {
+  const returnedPoint = providerPoint("pvgis", payload);
   const p = pvgisSchema.parse(payload);
   const hourly = p.outputs.tmy_hourly;
   const expectedUnits = { "G(h)": "W/m2", "Gb(n)": "W/m2", "Gd(h)": "W/m2", T2m: "degree Celsius", WS10m: "m/s" };
@@ -80,7 +82,7 @@ export function parsePvgisTmy(payload: unknown): PvgisTmy {
   const report = analyzeHourly(rows.map((r) => r.timestamp));
   if (report.status !== "complete_8760") throw new Error(`Année type PVGIS refusée : ${report.reason}`);
   const md = p.inputs.meteo_data;
-  return { rows, elevation: num(p.inputs?.location?.elevation), radiationDb: String(md.radiation_db ?? "inconnue"), meteoDb: String(md.meteo_db ?? "inconnue"), yearMin: Number(md.year_min), yearMax: Number(md.year_max), irradianceTimeOffset: num(p.inputs?.location?.irradiance_time_offset),
+  return { returnedPoint, spatialCheck: requested ? providerSpatialCheck("pvgis", requested, returnedPoint) : null, rows, elevation: num(p.inputs?.location?.elevation), radiationDb: String(md.radiation_db ?? "inconnue"), meteoDb: String(md.meteo_db ?? "inconnue"), yearMin: Number(md.year_min), yearMax: Number(md.year_max), irradianceTimeOffset: num(p.inputs?.location?.irradiance_time_offset),
     monthsSelected: (p.outputs?.months_selected ?? []).map((s) => ({ month: Number(s.month), year: Number(s.year) })) };
 }
 

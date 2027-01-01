@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { geographyDecision, providerGeography, providerPoint, providerSpatialCheck, readWeatherGeography, requestPoint, validPoint } from "./weather-geography";
+const site = { latitude: 10.8595454, longitude: .2043122 };
+const requested = requestPoint(site);
+const raw = { inputs: { location: requested } };
+const build = () => providerGeography({ provider: "pvgis", site, siteId: "site", requested, raw, providerRequestId: "request", adapterVersion: "test-v1", positionSource: "Centre de localité", retrievedAt: "2026-12-01T00:32:22Z" });
+describe("cohérence spatiale sans tolérance inventée", () => {
+  it("accepte les coordonnées numériques identiques", () => expect(providerSpatialCheck("pvgis", requested, requested).status).toBe("identical"));
+  it("signale les coordonnées différentes", () => expect(providerSpatialCheck("pvgis", requested, { ...requested, longitude: 1 }).status).toBe("non_validated"));
+  it("ne masque pas l’arrondi NASA par une tolérance", () => expect(providerSpatialCheck("nasa", requested, { latitude: 10.86, longitude: .204 }).warning).toContain("NON VALIDÉ"));
+  it("respecte longitude/latitude GeoJSON", () => expect(providerPoint("nasa", { geometry: { type: "Point", coordinates: [.204, 10.86, 244] } })).toEqual({ latitude: 10.86, longitude: .204 }));
+  it("détecte une inversion dans les bornes par comparaison", () => expect(providerSpatialCheck("nasa", requested, providerPoint("nasa", { geometry: { type: "Point", coordinates: [requested.latitude, requested.longitude] } })).status).toBe("non_validated"));
+  it.each([null, {latitude:null,longitude:0}, {latitude:91,longitude:0}, {latitude:0,longitude:181}, {latitude:NaN,longitude:0}, {latitude:"10",longitude:0}])("refuse un point invalide %j", value => expect(validPoint(value)).toBeNull());
+  it("zéro reste une position valide", () => expect(validPoint({latitude:0,longitude:0})).toEqual({latitude:0,longitude:0}));
+  it("refuse geometry absente", () => expect(() => providerPoint("nasa", {})).toThrow());
+  it("refuse un type GeoJSON incorrect", () => expect(() => providerPoint("nasa", {geometry:{type:"Polygon",coordinates:[0,0]}})).toThrow());
+  it("refuse des coordonnées PVGIS incomplètes", () => expect(() => providerPoint("pvgis", {inputs:{location:{latitude:10}}})).toThrow());
+  it("refuse des coordonnées fournisseurs hors limites", () => expect(() => providerPoint("pvgis", {inputs:{location:{latitude:95,longitude:1}}})).toThrow());
+});
+describe("snapshots météo historiques", () => {
+  it("conserve position exacte et arrondi de transport séparés", () => { const s=build();expect(s.siteAtAcquisition).toEqual(site);expect(s.requestedPoint).toEqual(requested);expect(s.spatialCheck?.status).toBe("identical"); });
+  it("autorise uniquement le site historique cohérent", () => expect(geographyDecision(build(), site, "site").allowed).toBe(true));
+  it("bloque un déplacement même inférieur à l’arrondi fournisseur", () => expect(geographyDecision(build(), {...site,latitude:site.latitude+.000001},"site").code).toBe("site_changed"));
+  it("bloque un autre site", () => expect(geographyDecision(build(),site,"other").allowed).toBe(false));
+  it("ne reconstitue pas une ancienne météo sans snapshot", () => expect(geographyDecision(readWeatherGeography({}),site,"site").code).toBe("legacy_missing"));
+  it("bloque la source fichier sans point source documenté", () => expect(geographyDecision({...build(),kind:"file",returnedPoint:null},site,"site").code).toBe("source_unverified"));
+  it("bloque un fournisseur divergent même si le statut enregistré affirme identique", () => expect(geographyDecision({...build(),returnedPoint:{latitude:1,longitude:1}},site,"site").code).toBe("provider_mismatch"));
+  it("ne transforme pas cohérence en validation terrain", () => expect(geographyDecision(build(),site,"site").warnings.join()).toContain("aucune validation terrain"));
+  it("la comparaison ne modifie pas le snapshot ou la position", () => { const snapshot=build();const before=JSON.stringify({snapshot,site});geographyDecision(snapshot,{...site,latitude:11},"site");expect(JSON.stringify({snapshot,site})).toBe(before); });
+});

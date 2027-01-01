@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { providerPoint } from "./weather-geography";
 
 export const WEATHER_COLUMNS = ["timestamp", "ghi", "dni", "dhi", "temp_air", "wind_speed"] as const;
 export const WEATHER_METRICS = WEATHER_COLUMNS.slice(1) as ("ghi" | "dni" | "dhi" | "temp_air" | "wind_speed")[];
@@ -55,6 +56,7 @@ export const weatherCsv = (rows: WeatherSample[]) => "\uFEFF" + [WEATHER_COLUMNS
 
 export const NASA_FIELDS = { ghi: "ALLSKY_SFC_SW_DWN", dni: "ALLSKY_SFC_SW_DNI", dhi: "ALLSKY_SFC_SW_DIFF", temp_air: "T2M", wind_speed: "WS10M" } as const;
 export function parseNasaWeather(payload: unknown, start: string, end: string): WeatherSample[] {
+  providerPoint("nasa", payload);
   const schema = z.object({ header: z.object({ fill_value: z.number(), time_standard: z.literal("UTC") }), parameters: z.record(z.object({ units: z.string() })), properties: z.object({ parameter: z.record(z.record(z.number().finite())) }) });
   const data = schema.parse(payload);
   for (const [key, field] of Object.entries(NASA_FIELDS)) {

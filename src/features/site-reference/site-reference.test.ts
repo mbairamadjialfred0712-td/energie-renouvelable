@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { analyzeHourly, annualSum, cacheKey, markHomonyms, nominatimPrecision, parsePvgisTmy, pvReadiness } from "./site-reference";
 
 const year = (y: number) => { const out: string[] = []; for (let t = Date.UTC(y, 0, 1); t < Date.UTC(y + 1, 0, 1); t += 3600000) out.push(new Date(t).toISOString().replace(".000Z", "Z")); return out; };
-const pvgis = (stamps: string[]) => ({ inputs: { location: { elevation: 8, irradiance_time_offset: 0.11 }, meteo_data: { radiation_db: "PVGIS-SARAH3", meteo_db: "ERA5", year_min: 2005, year_max: 2023 } },
+const pvgis = (stamps: string[]) => ({ inputs: { location: { latitude: 10, longitude: 1, elevation: 8, irradiance_time_offset: 0.11 }, meteo_data: { radiation_db: "PVGIS-SARAH3", meteo_db: "ERA5", year_min: 2005, year_max: 2023 } },
   outputs: { months_selected: Array.from({ length: 12 }, (_, i) => ({ month: i + 1, year: i === 0 ? 2014 : 2019 })), tmy_hourly: stamps.map((t, i) => ({ "time(UTC)": `${i < 744 ? "2014" : "2019"}${t.slice(5, 7)}${t.slice(8, 10)}:${t.slice(11, 13)}00`, "G(h)": 100, "Gb(n)": 50, "Gd(h)": 50, T2m: 27, WS10m: 3 })) },
   meta: { outputs: { tmy_hourly: { variables: { "G(h)": { units: "W/m2" }, "Gb(n)": { units: "W/m2" }, "Gd(h)": { units: "W/m2" }, T2m: { units: "degree Celsius" }, WS10m: { units: "m/s" } } } } } });
 

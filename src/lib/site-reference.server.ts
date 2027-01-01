@@ -3,6 +3,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import { analyzeHourly, annualSum, markHomonyms, parsePvgisTmy, pvReadiness, type PlaceResult } from "@/features/site-reference/site-reference";
 import { WEATHER_METRICS, WEATHER_LABELS, parseNasaWeather, weatherIssues, type WeatherSample } from "@/features/weather/weather-model";
 import { parseGeocoding } from "./providers/geocoding.server";
+import { providerGeography, pointFromProviderParams } from "@/features/weather/weather-geography";
 import { readPosition, positionWarnings } from "@/features/site-reference/site-position";
 
 export type UserDb = SupabaseClient<Database>;
@@ -55,9 +56,9 @@ export async function readDossier(db: UserDb, ownerId: string, id: string) {
     try {
       if (r.status !== "ok") throw new Error(r.error ?? "Récupération incomplète.");
       if (r.provider === "pvgis") {
-        const tmy = parsePvgisTmy(r.payload);
+        const tmy = parsePvgisTmy(r.payload, pointFromProviderParams("pvgis", r.params));
         return { id: r.id, provider: r.provider, version: r.adapter_version, url: r.request_url, retrievedAt: r.retrieved_at, status: "ok", error: null, summary: meteorologySummary(tmy.rows, "W/m²"),
-          elevation: tmy.elevation, period: `${tmy.yearMin}–${tmy.yearMax} · année type (pas une mesure de 2023)`, radiationDb: tmy.radiationDb, meteoDb: tmy.meteoDb, offset: tmy.irradianceTimeOffset,
+          spatialCheck: tmy.spatialCheck, elevation: tmy.elevation, period: `${tmy.yearMin}–${tmy.yearMax} · année type (pas une mesure de 2023)`, radiationDb: tmy.radiationDb, meteoDb: tmy.meteoDb, offset: tmy.irradianceTimeOffset,
           transformation: "Libellé de référence 2023, mois/jour/heure UTC conservés. Valeurs et horodatages source conservés intégralement ; aucun décalage, suppression ni interpolation." };
       }
       const params = r.params as { start?: string; end?: string };
@@ -88,13 +89,18 @@ export async function referenceWeather(db: UserDb, ownerId: string, dossierId: s
   if (error || !d?.pvgis_request_id) throw new Error("Dossier ou source PVGIS inaccessible.");
   const position = readPosition(d.geography);
   if (position && !position.confirmed) throw new Error("Confirmez l’emplacement dans une nouvelle version avant de préparer la météo.");
-  const { data: raw, error: re } = await db.from("provider_requests").select("payload,request_url,retrieved_at,params").eq("id", d.pvgis_request_id).eq("owner_id", ownerId).eq("status", "ok").maybeSingle();
+  const { data: raw, error: re } = await db.from("provider_requests").select("payload,request_url,retrieved_at,params,adapter_version").eq("id", d.pvgis_request_id).eq("owner_id", ownerId).eq("status", "ok").maybeSingle();
   if (re || !raw) throw new Error("Source PVGIS non disponible.");
   const tmy = parsePvgisTmy(raw.payload); const issues = weatherIssues(tmy.rows);
   if (issues.missing || issues.gaps || issues.errors.length) throw new Error("La fiche météo ne peut pas être préparée : données manquantes ou invalides.");
+  const geo = d.geography as unknown as { latitude: number; longitude: number; source?: string };
+  if (!raw.retrieved_at) throw new Error("Date de récupération PVGIS manquante.");
+  const geographicSnapshot = providerGeography({ provider: "pvgis", site: { latitude: geo.latitude, longitude: geo.longitude }, siteId: d.site_id, dossierId: d.id,
+    requested: pointFromProviderParams("pvgis", raw.params), raw: raw.payload, providerRequestId: d.pvgis_request_id, adapterVersion: raw.adapter_version,
+    positionSource: position?.source ?? "Ancien dossier — source effective de position non documentée", retrievedAt: raw.retrieved_at, positionEvidence: position });
   return { dossier: d, samples: tmy.rows.map(({ raw_time: _raw, ...r }) => r), elevation: tmy.elevation,
     provenance: { method: "PVGIS TMY · libellé de référence non bissextile 2023", request_url: raw.request_url, retrieved_at: raw.retrieved_at, provider_request_id: d.pvgis_request_id,
-      site_position_snapshot: position, geographic_warnings: positionWarnings(position), provider_request_parameters: raw.params,
+      geographic_snapshot: geographicSnapshot, site_position_snapshot: position, geographic_warnings: positionWarnings(position), provider_request_parameters: raw.params,
       original_timestamps: tmy.rows.map((r) => r.raw_time), months_selected: tmy.monthsSelected, reference_year: 2023, irradiance_time_offset_hours: tmy.irradianceTimeOffset,
       pv_integration_status: "pending_scientific_timing_validation", limitations: "Données modélisées, pas de mesures sur le site. Année type construite à partir de mois de différentes années. Aucun décalage d’irradiance appliqué. La convention temporelle PVGIS/PVWatts doit être validée avant raccordement au calcul réel." } as unknown as Json };
 }
