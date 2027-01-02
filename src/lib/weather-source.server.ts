@@ -20,8 +20,9 @@ export async function weatherAcquisition(sb: SupabaseClient<Database>, ownerId: 
   const r = await sb.from("provider_requests").select("id,provider,params,payload,adapter_version,retrieved_at,request_url,status").eq("id", requestId).eq("owner_id", ownerId).eq("status", "ok").maybeSingle();
   if (r.error || !r.data || r.data.provider !== "nasa" || !r.data.retrieved_at) throw new Error("Acquisition NASA inaccessible ou non exploitable.");
   const raw = r.data;
+  const acquisitionParams = geographicObject(raw.params);
   const snapshot = providerGeography({ provider: "nasa", site: acquisitionPointFromParams(raw.params), siteId, requested: pointFromProviderParams("nasa", raw.params), raw: raw.payload,
-    providerRequestId: raw.id, adapterVersion: raw.adapter_version, positionSource: site.data_source ?? "Coordonnées du site à la récupération NASA", retrievedAt: raw.retrieved_at! });
+    providerRequestId: raw.id, adapterVersion: raw.adapter_version, positionSource: typeof acquisitionParams["position_source"] === "string" ? acquisitionParams["position_source"] : "Position de la requête NASA — source effective non documentée", retrievedAt: raw.retrieved_at! });
   // A changed site is blocked even if it stays within the provider's transport rounding.
   if (snapshot.siteAtAcquisition.latitude !== point.latitude || snapshot.siteAtAcquisition.longitude !== point.longitude) assertWeatherGeography(snapshot, point, siteId);
   const params = geographicObject(raw.params); const start = params["start"], end = params["end"];
@@ -30,4 +31,8 @@ export async function weatherAcquisition(sb: SupabaseClient<Database>, ownerId: 
   return { site, samples: parseNasaWeather(raw.payload, iso(start), iso(end)), provenance: { method: "NASA POWER hourly UTC", provider_request_id: raw.id,
     request_url: raw.request_url, retrieved_at: raw.retrieved_at, geographic_snapshot: snapshot,
     limitations: "Données de grille non mesurées sur le site. Rayonnements natifs Wh/m² par heure. Aucun comblement." } };
+}
+
+export function assertProviderWeatherMetadata(input: { radiation_unit: string; wind_height_m: number; data_nature: string }) {
+  if (input.radiation_unit !== "Wh/m²" || input.wind_height_m !== 10 || input.data_nature !== "api") throw new Error("Métadonnées NASA incohérentes : Wh/m² par heure, vent à 10 m et données API requis. Aucune conversion silencieuse.");
 }

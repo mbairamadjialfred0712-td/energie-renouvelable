@@ -22,9 +22,9 @@ export async function readPvWeather(sb: SupabaseClient<Database>, id: string) {
   if (proof.error || !proof.data || proof.data.provider !== geography.provider || proof.data.adapter_version !== geography.adapterVersion || !geography.requestedPoint || !geography.returnedPoint ||
     !samePoint(pointFromProviderParams(geography.provider, proof.data.params), geography.requestedPoint) || !samePoint(providerPoint(geography.provider, proof.data.payload), geography.returnedPoint)) throw new Error("Snapshot météo incompatible avec la réponse d’origine ; nouvelle acquisition nécessaire.");
   let pvgis: { offset: number; database: string } | undefined;
-  if (/PVGIS/i.test(w.source) || /PVGIS/i.test(String(provenance["method"] ?? ""))) {
+  if (geography.provider === "pvgis") {
     const pid = provenance["provider_request_id"];
-    if (typeof pid !== "string") throw new Error("Provenance PVGIS horaire manquante.");
+    if (typeof pid !== "string" || pid !== geography.providerRequestId) throw new Error("Provenance PVGIS horaire manquante ou incohérente.");
     const { data: raw, error: re } = await sb.from("provider_requests").select("payload").eq("id", pid).eq("owner_id", w.owner_id).eq("status", "ok").maybeSingle();
     if (re || !raw) throw new Error("Réponse d’origine PVGIS inaccessible.");
     const tmy = parsePvgisTmy(raw.payload);

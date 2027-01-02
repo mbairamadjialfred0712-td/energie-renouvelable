@@ -1,0 +1,16 @@
+import { describe, expect, it } from "vitest";
+import { weatherAcquisition, assertProviderWeatherMetadata } from "./weather-source.server";
+import { NASA_FIELDS } from "@/features/weather/weather-model";
+const source={geometry:{type:"Point",coordinates:[1,10]},header:{fill_value:-999,time_standard:"UTC"},parameters:Object.fromEntries(Object.entries(NASA_FIELDS).map(([k,f])=>[f,{units:k==="temp_air"?"C":k==="wind_speed"?"m/s":"Wh/m^2"}])),properties:{parameter:Object.fromEntries(Object.values(NASA_FIELDS).map(f=>[f,{"2023010100":1}]))}};
+function db(latitude=10,accessible=true){const filters:unknown[]=[];return {filters,client:{from(table:string){return {select(){return this;},eq(key:string,value:unknown){filters.push([table,key,value]);return this;},async maybeSingle(){return {error:null,data:table==="study_sites"?{id:"site",locality_id:"loc",latitude,longitude:1,data_source:"Modifiée depuis acquisition"}:accessible?{id:"request",provider:"nasa",status:"ok",payload:source,adapter_version:"test",retrieved_at:"2026-12-01T00:00:00Z",request_url:"NASA",params:{latitude:"10",longitude:"1",site_latitude:10,site_longitude:1,position_source:"Saisie historique",start:"20230101",end:"20230101"}}:null};}};}} as any};}
+describe("preuve serveur lors de l’enregistrement météo",()=>{
+ it("reconstruit les séries et la source sans utiliser la preuve éditable",async()=>{const d=db();const r=await weatherAcquisition(d.client,"owner","site",{method:"NASA",provider_request_id:"request",geographic_snapshot:{siteAtAcquisition:{latitude:90}}});expect(r.samples?.[0]?.ghi).toBe(1);expect(r.provenance.geographic_snapshot.siteAtAcquisition.latitude).toBe(10);expect(r.provenance.geographic_snapshot.positionSource).toBe("Saisie historique");expect(d.filters).toContainEqual(["provider_requests","owner_id","owner"]);});
+ it("bloque le site modifié entre récupération et enregistrement",async()=>{await expect(weatherAcquisition(db(10.000001).client,"owner","site",{method:"NASA",provider_request_id:"request"})).rejects.toThrow("site a changé");});
+ it("refuse une référence inaccessible",async()=>{await expect(weatherAcquisition(db(10,false).client,"owner","site",{method:"NASA",provider_request_id:"request"})).rejects.toThrow("inaccessible");});
+ it("un fichier associé au site ne devient pas une météo de source géographique validée",async()=>{const r=await weatherAcquisition(db().client,"owner","site",{method:"file",file_name:"test.csv",geographic_snapshot:{returnedPoint:{latitude:10,longitude:1}}});expect(r.samples).toBeNull();expect(r.provenance.geographic_snapshot.kind).toBe("file");expect(r.provenance.geographic_snapshot.returnedPoint).toBeNull();});
+});
+
+describe("métadonnées NASA non substituables",()=>{
+ it("accepte les unités natives et hauteur documentées",()=>{expect(()=>assertProviderWeatherMetadata({radiation_unit:"Wh/m²",wind_height_m:10,data_nature:"api"})).not.toThrow();});
+ it.each([{radiation_unit:"W/m²",wind_height_m:10,data_nature:"api"},{radiation_unit:"Wh/m²",wind_height_m:20,data_nature:"api"},{radiation_unit:"Wh/m²",wind_height_m:10,data_nature:"measured"}])("refuse une métadonnée modifiée %j",input=>{expect(()=>assertProviderWeatherMetadata(input)).toThrow("Aucune conversion silencieuse");});
+});

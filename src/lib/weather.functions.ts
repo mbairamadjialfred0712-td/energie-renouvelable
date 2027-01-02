@@ -18,8 +18,9 @@ export const getWeather = createServerFn({ method: "GET" }).middleware([requireS
 });
 const saveSchema = z.object({ site_id: z.string().uuid(), name: z.string().trim().min(2).max(200), source: z.string().trim().min(2).max(500), reference: z.string().max(2000), data_nature: z.enum(["measured","imported","api","estimate","assumption"]), radiation_unit: z.enum(["W/m²","Wh/m²"]), wind_height_m: z.number().finite().positive(), notes: z.string().max(4000), samples: z.array(weatherSampleSchema).min(1).max(8784), provenance: z.object({ method: z.string().max(100), file_name: z.string().max(300).optional(), request_url: z.string().max(2000).optional(), retrieved_at: z.string().max(100).optional(), limitations: z.string().max(2000).optional(), provider_request_id: z.string().uuid().optional(), geographic_snapshot: z.unknown().optional() }) });
 export const saveWeather = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => saveSchema.parse(i)).handler(async ({ data, context }) => {
-  const { weatherAcquisition } = await import("./weather-source.server");
+  const { weatherAcquisition, assertProviderWeatherMetadata } = await import("./weather-source.server");
   const acquisition = await weatherAcquisition(context.supabase, context.userId, data.site_id, data.provenance);
+  if (acquisition.samples) assertProviderWeatherMetadata(data);
   const samples = acquisition.samples ?? data.samples;
   const issues = weatherIssues(samples); if (issues.errors.length) throw new Error(issues.errors.slice(0, 5).join(" "));
   const site = acquisition.site;
@@ -46,7 +47,7 @@ export const fetchNasaWeather = createServerFn({ method: "POST" }).middleware([r
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { retrieveNasa } = await import("./providers/nasa.server");
-    const result = await retrieveNasa(supabaseAdmin, context.userId, site.latitude, site.longitude, data.start, data.end);
+    const result = await retrieveNasa(supabaseAdmin, context.userId, site.latitude, site.longitude, data.start, data.end, site.data_source ?? "Coordonnées du site — source de position non documentée");
     const geographicSnapshot = providerGeography({ provider: "nasa", site: { latitude: site.latitude, longitude: site.longitude }, siteId: data.site_id,
       requested: requestPoint({ latitude: site.latitude, longitude: site.longitude }), raw: result.raw, providerRequestId: result.id,
       adapterVersion: "nasa-power-hourly/1.1.0", positionSource: site.data_source ?? "Coordonnées du site à la récupération NASA", retrievedAt: result.retrievedAt! });

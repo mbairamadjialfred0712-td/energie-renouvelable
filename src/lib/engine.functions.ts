@@ -244,6 +244,6 @@ export const getPvWeatherPreview = createServerFn({ method: "GET" }).middleware(
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { readPvWeather } = await import("./pv-weather-source.server");
-    const { w, site, selected } = await readPvWeather(context.supabase, data.id);
-    return { id: w.id, name: w.name, source: w.source, latitude: site.latitude, longitude: site.longitude, warnings: selected.warnings, hours: selected.timestamps.length, omittedHours: selected.omittedHours };
+    const { w, geography, selected, geographicDecision } = await readPvWeather(context.supabase, data.id);
+    return { id: w.id, name: w.name, source: w.source, latitude: geography.siteAtAcquisition.latitude, longitude: geography.siteAtAcquisition.longitude, warnings: [...selected.warnings, ...geographicDecision.warnings], hours: selected.timestamps.length, omittedHours: selected.omittedHours };
   });
